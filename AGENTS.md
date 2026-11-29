@@ -4,6 +4,25 @@ Instructions for AI agents maintaining this repository.
 
 Read this before touching anything.
 
+At the start of a session, read `AGENTS.md`, `SPEC.md` and
+`ARCHITECTURE.md`, and consult `DECISIONS.md` when you need why a rule or a
+figure has its value. Report which of them is missing; do not recreate one
+from guesswork. Progress is not kept in this repo; it lives on the
+maintainer's private task board.
+
+## Where things are
+
+| You need | Read |
+|---|---|
+| What the page does, how it is built and deployed | `README.md` |
+| What the data must contain, with sources and checks | `SPEC.md` (a draft until the maintainer confirms it) |
+| Which file owns what, how a change flows, what commits to `main` automatically | `ARCHITECTURE.md` |
+| Why a rule or figure has its value, with sources | `DECISIONS.md` |
+| The maintenance contract: record shapes, discovery sources, pitfalls | this file, sections 1-9 |
+| The facts themselves | `data/data.json` — one entry per record |
+
+---
+
 **The one rule that matters most:** the whole page's input is a single file —
 `data/data.json`. One file, every record. A model, an engine, a use case and an
 issue tracker each own exactly one entry in it. If your change touches one
