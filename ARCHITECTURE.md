@@ -105,5 +105,5 @@ touches:
 | Change the UI | `tracker/render_status.py` only |
 | Change the schema | `tracker/registry.py` and `tracker/validate.py`, in a commit of their own |
 
-Afterwards: run the gate (validate, build, check output), then commit and
+Afterward: run the gate (validate, build, check output), then commit and
 push to `main` — `deploy.yml` publishes the page on the push.
