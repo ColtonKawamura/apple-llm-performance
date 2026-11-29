@@ -9616,6 +9616,11 @@
           "severity": "medium",
           "headline": "PR: Add Inkling 2 Mini model (looped inkling2_loop arch)",
           "why": "Open. Until it merges mlx-lm has no inkling2_loop class, so the Inkling 2 Mini and TML-d24-varloop-research MLX quants cannot load through mlx-lm, oMLX or vllm-mlx; whether it exposes the variable pass count is unverified."
+        },
+        "2091": {
+          "severity": "medium",
+          "headline": "PR: Add Aion Instruct model",
+          "why": "Open. Until it merges mlx-lm has no aion_instruct class, so the Aion 1.0 Instruct MLX quants cannot load through mlx-lm or oMLX and the model's card stays blocked on every engine."
         }
       }
     },
