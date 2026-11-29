@@ -6948,6 +6948,243 @@
           }
         ]
       }
+    },
+    {
+      "ID": "aion2b",
+      "NAME": "Aion 1.0 Instruct 2.3B",
+      "MODALITY": "text",
+      "ARCH": "Dense 2.29B - 28 layers, GQA 24 query / 8 KV heads (head dim 128), hybrid 21 sliding-window (2048) + 7 full-attention (YaRN 16x) - aion_instruct",
+      "LICENSE": "MIT",
+      "CONTEXT": "32k",
+      "HF": "microsoft/Aion-1.0-Instruct-2.3B",
+      "PARAMS_B": 2.29,
+      "NOTE": "Microsoft's on-device SLM for Windows, the Phi Silica successor; an optimized build ships in the OS by end of Jan 2027. A 2.29B dense model with 32K context in 8 languages, and only 7 of its 28 layers are full attention, so the fp16 KV cache is 28 KiB/token - a full 32K context adds ~0.9 GB on top of the weights. On the lab's own card (lm-evaluation-harness): MMLU 55.15, GSM8K 74.91 (loose), IFEval 83.90 (strict), GPQA 28.18. Nothing on this page can load it yet: no aion_instruct arch in llama.cpp and no open PR for one, no mlx-lm model class (PR ml-explore/mlx-lm#2091 is open), no Ollama library entry, and vLLM Metal and vllm-mlx do not list it. The Xylolabs Q4_K_M GGUF is 1.57 GB and MLX 4-bit quants are already published; all of it sits idle until mlx-lm or llama.cpp lands the arch, at which point it fits any Mac.",
+      "SOURCES": [
+        [
+          "Model card",
+          "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B"
+        ],
+        [
+          "mlx-lm PR 2091 (Aion Instruct support)",
+          "https://github.com/ml-explore/mlx-lm/pull/2091"
+        ]
+      ],
+      "SCORES": {
+        "knowledge": [
+          [
+            "MMLU",
+            "55.15"
+          ],
+          [
+            "MMLU-Pro",
+            "33.35"
+          ],
+          [
+            "MMMLU",
+            "45.51"
+          ],
+          [
+            "GPQA",
+            "28.18"
+          ]
+        ],
+        "math": [
+          [
+            "GSM8K (loose)",
+            "74.91"
+          ],
+          [
+            "GSMPlus",
+            "49.56"
+          ],
+          [
+            "MATH-500",
+            "48.00"
+          ]
+        ],
+        "instruction": [
+          [
+            "IFEval (strict, mean)",
+            "83.90"
+          ],
+          [
+            "IFBench (loose)",
+            "32.00"
+          ],
+          [
+            "Multi-IF",
+            "64.70"
+          ]
+        ],
+        "translation": [
+          [
+            "chrF++",
+            "43.18"
+          ]
+        ]
+      },
+      "BEST_ENGINE": "mlxlm",
+      "ENGINES": {
+        "llamacpp": {
+          "status": "blocked",
+          "label": "No arch",
+          "note": "aion_instruct is not in llama.cpp's arch table as of Nov 29 and there is no open PR for it; the first-party, Xylolabs and AtomicChat GGUFs sit on Hugging Face unrunnable until an arch lands.",
+          "issues": []
+        },
+        "ollama": {
+          "status": "blocked",
+          "label": "No library entry",
+          "note": "ollama.com/library 404s for aion as of Nov 29, and a manual GGUF pull is no help either - Ollama's llama.cpp path needs the aion_instruct arch that does not exist yet.",
+          "issues": []
+        },
+        "lmstudio": {
+          "status": "blocked",
+          "label": "No arch",
+          "note": "No lmstudio-community quant and no aion_instruct in the bundled llama.cpp engine as of Nov 29, so the app has nothing it can load.",
+          "issues": []
+        },
+        "mlxlm": {
+          "status": "blocked",
+          "label": "Awaiting PR",
+          "note": "No aion_instruct model class as of Nov 29; PR ml-explore/mlx-lm#2091 (open since Nov 22) is the path, and Xylolabs' 4/8-bit and AlphaOxO's 8-bit MLX quants plus the PR author's own 4-bit build wait on it.",
+          "issues": [
+            "ml-explore/mlx-lm#2091"
+          ]
+        },
+        "omlx": {
+          "status": "blocked",
+          "label": "No model class",
+          "note": "oMLX's LLM coverage is mlx-lm's plus its hand-written kernels; there is no aion_instruct support, so it cannot load the MLX quants.",
+          "issues": []
+        },
+        "vllmmetal": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "No aion_instruct in the vLLM Metal supported-models table as of Nov 29; the lab's own distribution is PyTorch, ONNX and GGUF files with no serving stack for the model.",
+          "issues": []
+        },
+        "vllmmlx": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "No aion_instruct implementation in vllm-mlx as of Nov 29.",
+          "issues": []
+        },
+        "ds4": {
+          "status": "none",
+          "label": "Out of scope",
+          "note": "DwarfStar is purpose-built for DeepSeek V4 Flash, V4 PRO and GLM-5.2 and deliberately does not load other checkpoints.",
+          "issues": []
+        }
+      },
+      "QUANT_SOURCES": {
+        "gguf": [
+          "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+          "AtomicChat/Aion-1.0-Instruct-2.3B-GGUF",
+          "harsh8001/Aion-1.0-Instruct-2.3B-gguf"
+        ],
+        "mlx": [
+          "Xylolabs/Aion-1.0-Instruct-2.3B-MLX-4bit",
+          "Xylolabs/Aion-1.0-Instruct-2.3B-MLX-8bit",
+          "AlphaOxO/Aion-1.0-Instruct-2.3B-8bits-mlx",
+          "masahiroid/Aion-1.0-Instruct-2.3B-4bit-mlx"
+        ]
+      },
+      "KV": {
+        "bytes_per_token": 28672,
+        "max_context": 32768,
+        "derivation": "7 of 28 layers are full attention (the other 21 are 2048-token sliding-window, bounded, so excluded). 7 x 8 KV heads x 128 head_dim x 2 (K and V) x 2 (fp16) = 28,672 bytes/token."
+      },
+      "ranks": [],
+      "LADDER": {
+        "gguf": [
+          {
+            "label": "Aion-1.0-Instruct-2.3B-F16",
+            "repo": "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 4.59,
+            "kind": "quant",
+            "bpw": 16.02
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-Q8_0",
+            "repo": "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 2.44,
+            "kind": "quant",
+            "bpw": 8.53
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-Q6_K",
+            "repo": "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 2.03,
+            "kind": "quant",
+            "bpw": 7.09
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-AD-Q5_K_M",
+            "repo": "AtomicChat/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 1.78,
+            "kind": "quant",
+            "bpw": 6.21
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-AD-Q4_K_M",
+            "repo": "AtomicChat/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 1.58,
+            "kind": "quant",
+            "bpw": 5.5
+          },
+          {
+            "label": "microsoft-Aion-1.0-Instruct-2.3B-Q4_K_M",
+            "repo": "harsh8001/Aion-1.0-Instruct-2.3B-gguf",
+            "gb": 1.47,
+            "kind": "quant",
+            "bpw": 5.14
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-AD-IQ3_S",
+            "repo": "AtomicChat/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 1.29,
+            "kind": "quant",
+            "bpw": 4.51
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-IQ3_M",
+            "repo": "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 1.18,
+            "kind": "quant",
+            "bpw": 4.13
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-Q2_K",
+            "repo": "Xylolabs/Aion-1.0-Instruct-2.3B-GGUF",
+            "gb": 1.01,
+            "kind": "quant",
+            "bpw": 3.54
+          }
+        ],
+        "mlx": [
+          {
+            "label": "Aion-1.0-Instruct-2.3B-MLX-8bit",
+            "repo": "Xylolabs/Aion-1.0-Instruct-2.3B-MLX-8bit",
+            "gb": 2.43,
+            "kind": "quant",
+            "bpw": 8.5
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-MLX-4bit",
+            "repo": "Xylolabs/Aion-1.0-Instruct-2.3B-MLX-4bit",
+            "gb": 1.64,
+            "kind": "quant",
+            "bpw": 5.73
+          },
+          {
+            "label": "Aion-1.0-Instruct-2.3B-4bit-mlx",
+            "repo": "masahiroid/Aion-1.0-Instruct-2.3B-4bit-mlx",
+            "gb": 1.29,
+            "kind": "quant",
+            "bpw": 4.5
+          }
+        ]
+      }
     }
   ],
   "engines": [
