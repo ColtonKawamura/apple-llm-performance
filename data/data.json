@@ -9842,6 +9842,27 @@
   ],
   "news": [
     {
+      "date": "2026-11-29",
+      "top": [
+        [
+          "Tencent Hy4 Flash: a 220B MoE with 1M context and a 14 GB KV cache",
+          "Tencent's most cost-effective Hy model, released under its own Tencent Hy License. A 220B MoE with 12B active per token (including a 64B Engram n-gram embedding table) that takes text and image input with a 1M-token context. The 42-layer backbone interleaves 12 sparse-attention and 30 sliding-window MLA layers, which is what keeps the KV cache at 13.5 KiB/token - roughly 14 GB for the full 1M context on top of the weights. A built-in 0.85B DFly2 drafter handles speculative decoding. The official AngelSlim GGUFs ship with a Mac/Metal README; the Q4_K_M build is about 168 GB, so on a Mac it is a 192/256 GB-class machine through llama.cpp, and it is also on Ollama as 'hy4'.",
+          "https://huggingface.co/tencent/Hy4-flash"
+        ],
+        [
+          "Inkling 2 Mini lands on MLX: OptiQ 4-bit at 17.7 GB",
+          "Thinking Machines' looped MoE - 26.4B parameters, 24 layers with the middle 12 looped three times so each token runs 48 layer passes, 8 of 128 experts active, local and global attention alternating - has a native Apple-silicon quant, published today: mlx-community/Inkling-2-Mini-OptiQ-4bit. OptiQ mixed precision keeps the routed experts exactly as Thinking Machines shipped them (NVFP4 and MXFP8) and assigns 4 or 8 bits per sensitivity measurement to attention, the loop gates and the output head; the vision tower stays bf16. 17.7 GB on disk, down from the 20.2 GB it shipped at, Apache-2.0. It runs through optiq serve (an OpenAI and Anthropic compatible endpoint); mlx-lm does not implement the inkling2_loop architecture yet, so it loads via mlx-optiq on mlx 0.32.4 and mlx-lm 0.32.2 or later, and since the model reasons before every answer, set a token limit. OptiQ's six-metric capability mean is 84.93 (MMLU 81.1, GSM8K 96.2, HumanEval 91.5).",
+          "https://huggingface.co/mlx-community/Inkling-2-Mini-OptiQ-4bit"
+        ],
+        [
+          "ERNIE 5.5 Flash Preview: Baidu's 280B Apache-2.0 MoE, Mac-loadable",
+          "Baidu's post-trained preview of the 280B-parameter, 14B-active MoE behind ERNIE 5.5, with a 1M-token context; the Preview weights are Apache-2.0 (the Base model keeps its own license). It is built to be cheap to serve: routed experts ship in MXFP4 under W4A8 quantization-aware training, the rest blockwise FP8, the KV cache is FP8, 37 of the 43 layers use Heavily Compressed Attention that caches one entry per 128 tokens of history, and a DSpark draft head averages more than 5.5 accepted draft tokens. Community builds already run it on Apple silicon - an MLX build at about 180 GB and Xylolabs GGUFs from about 162 GB at MXFP4 down to about 83 GB at IQ2_XXS - so the practical builds point at a 192/256 GB Mac, with the 83 GB build reaching for a 128 GB machine. It is an intermediate checkpoint and post-training is still ongoing.",
+          "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
+        ]
+      ],
+      "newModels": []
+    },
+    {
       "date": "2026-11-28",
       "top": [
         [
@@ -9985,27 +10006,6 @@
           "Microsoft publishes Aion-1.0-Instruct-2.3B under MIT, the SLM headed into Windows by January 2027",
           "Microsoft's Windows Applied Sciences Group released Aion 1.0 Instruct, a 2.3B-parameter small language model from the Windows ecosystem under an MIT licence, with a 32K context window and English, German, Spanish, Portuguese, Italian, French, Chinese and Japanese. It is the foundation SLM for on-device Windows AI, and a further optimized version paired with a content-moderation model is to become the Windows OS SLM by the end of January 2027. It ships unquantized in PyTorch, ONNX and GGUF with quantized versions promised to follow; at 2.3B parameters it is roughly 4.6GB unquantized, so it fits any Mac today.",
           "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B"
-        ]
-      ],
-      "newModels": []
-    },
-    {
-      "date": "2026-11-22",
-      "top": [
-        [
-          "Thinking Machines releases Inkling 2 Mini: 26.2B looped-transformer MoE with image input and 1M context",
-          "Thinking Machines' first looped transformer, released Nov 20 under Apache-2.0: a 24-layer, 26.2B sparse MoE (3.4B active) whose middle 12 layers run three times over shared weights, giving 5.4B effective active parameters per token, with image and text input through a built-in vision transformer and a 1M-token context. It ships as a single ~20GB checkpoint in mixed NVFP4/MXFP8 and is aimed at local hardware - the card names Apple silicon devices with 32GB or more (MacBooks, Mac minis and Studios) and lists Ollama, llama.cpp (via Unsloth GGUFs), vLLM, SGLang and Hugging Face Transformers as supported runtimes. Lab scores: Terminal-Bench 2.1 71.6% (pi v0.83.0), SWE-bench Verified 79.2% (bash only).",
-          "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
-        ],
-        [
-          "Edge0-145B: 145B latent-MoE agent model natively trained at 4-bit trends on Hugging Face with a Metal build",
-          "A 145B agent model with 88,713 downloads last month and a documented Metal path for Macs: a 48-layer latent sparse MoE - 512 experts per layer, 10 routed plus 1 shared active per token, 10.1B active of 145B total (84.6B expert pool plus a 51.2B fp8 n-gram table), 256K context - rebuilt from Qwen3.8-Flash-Next's expert layer and trained natively at 4 bits rather than quantized afterwards, with a 120B sibling in the same family. Builds are Q3_K at 40.81 GiB and NVFP4 at 47.79 GiB; the Edge0 engine runs both on CUDA 13 and on Metal (Apple silicon macOS), where the NVFP4 expert pool stays in unified memory, and the Apple M2 Ultra row posts 800.3 tok/s 16K prefill and 60.9 tok/s chat decode on Q3_K. Terminal-Bench 2.1 86.5, DeepSWE 1.1 64.6. Licensed under the Edge0 Community Model License 1.0 with Qwen Community License terms for Qwen-derived material: personal, research, internal use and commercial use of outputs are permitted, but running a commercial service needs a separate license.",
-          "https://huggingface.co/Edge0/Edge0-145B-NVFP4"
-        ],
-        [
-          "Inkling-2 Mini and Small land on Ollama for one-command Mac inference",
-          "Ollama's library gained inkling-2-mini about 18 hours ago, with inkling-2-small alongside it in the newest list, so Thinking Machines' release is one `ollama run` away on a Mac. Ollama's card describes it as a 26B-parameter, 5.4B-active model with looped layers for more computation per token, tagged for vision, tools and thinking; the model is 26.2B total parameters with 5.4B effective active per token, about 20GB of weights, Apache-2.0, and the lab's own card targets Apple silicon with 32GB or more of memory.",
-          "https://ollama.com/library/inkling-2-mini"
         ]
       ],
       "newModels": []
