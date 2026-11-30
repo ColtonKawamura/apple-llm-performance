@@ -7185,6 +7185,113 @@
           }
         ]
       }
+    },
+    {
+      "ID": "lingsante31flash",
+      "NAME": "LingSante 3.1 Flash",
+      "MODALITY": "text",
+      "ARCH": "Hybrid-linear MoE 572B (25B active) - 72 text layers, 63 KDA linear-attention + 9 Gated MLA (7:1), 8 of 512 routed + 1 shared experts",
+      "LICENSE": "MIT",
+      "CONTEXT": "262k",
+      "HF": "inclusionAI/LingSante-3.1-flash",
+      "PARAMS_B": 572,
+      "NOTE": "InclusionAI's medical line, released Nov 19 as the successor to Ling-3.0-flash-Sante: a 572B MoE (about 560B excluding the MTP layer, 25B active, 8 of 512 routed + 1 shared experts) with 72 layers split 63 KDA linear-attention over 9 Gated MLA, so the KV cache is 10,368 B/token and a full 262k context costs 2.7 GB on top of the weights. MIT. The lab scores it fifth of 23 configurations on the InclusionMed medical benchmark (45.064 overall) and second behind GPT-6 Astra on professional-behavior suites, but publishes no general-category scores, so it ranks in none of the page's categories. The base ships mixed FP8/BF16 at about 574 GB and the RTN MXFP4 build at 291.7 GiB is aimed at 4xH20 SGLang, so the only Mac path today is Xylolabs' Q8_0 GGUF (about 617 GB, fits no Mac) until a 4-bit quant lands - first runs unverified.",
+      "SOURCES": [
+        [
+          "Model card",
+          "https://huggingface.co/inclusionAI/LingSante-3.1-flash"
+        ],
+        [
+          "MXFP4 quant card",
+          "https://huggingface.co/inclusionAI/LingSante-3.1-flash-MXFP4"
+        ],
+        [
+          "llama.cpp bailingmoe3 arch",
+          "https://github.com/ggml-org/llama.cpp/pull/26608"
+        ],
+        [
+          "Xylolabs GGUF",
+          "https://huggingface.co/Xylolabs/LingSante-3.1-flash-GGUF"
+        ],
+        [
+          "InclusionMed",
+          "https://inclusionmed.ai/"
+        ]
+      ],
+      "SCORES": {},
+      "BEST_ENGINE": "llamacpp",
+      "ENGINES": {
+        "llamacpp": {
+          "status": "degraded",
+          "label": "Needs 4-bit quant",
+          "note": "bailingmoe3 has been in llama.cpp releases since Aug 17 (PR 26608), so the arch loads; Xylolabs has shipped GGUFs since Nov 28 but the only published rung is Q8_0 at about 617 GB, which fits no Mac. A 4-bit quant (about 350 GB, unmeasured) would fit a 512 GB M3 Ultra; first runs unverified.",
+          "issues": []
+        },
+        "ollama": {
+          "status": "degraded",
+          "label": "No library entry",
+          "note": "No Ollama library entry as of Nov 30; pull Xylolabs' GGUF manually. On Mac Ollama defaults to the MLX engine since v0.30 and no MLX quant exists, so the GGUF (llama.cpp bailingmoe3) path is what should work - but the only published rung is Q8_0 at about 617 GB, which fits no Mac. Unverified.",
+          "issues": []
+        },
+        "lmstudio": {
+          "status": "degraded",
+          "label": "No community quant",
+          "note": "No lmstudio-community GGUF as of Nov 30; the app would load the Xylolabs Q8_0 (about 617 GB, fits no Mac) and only if its bundled engine carries the bailingmoe3 arch that has been in upstream llama.cpp since Aug 17 (PR 26608). Unverified.",
+          "issues": []
+        },
+        "mlxlm": {
+          "status": "blocked",
+          "label": "No MLX quant",
+          "note": "mlx-lm has a bailing_hybrid class for this model_type, but no mlx-community or third-party MLX quant exists, and the FP8 base is about 574 GB - nothing to load on a Mac until a quant lands.",
+          "issues": []
+        },
+        "omlx": {
+          "status": "blocked",
+          "label": "No MLX quant",
+          "note": "oMLX's LLM coverage is mlx-lm's plus its hand-written kernels; mlx-lm has a bailing_hybrid class, but with no MLX quant there is nothing to load.",
+          "issues": []
+        },
+        "vllmmetal": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "No bailing_hybrid in the vLLM Metal fork as of Nov 30; the lab's day-0 recipe is an SGLang docker image for 8xH200 (TP8/EP8).",
+          "issues": []
+        },
+        "vllmmlx": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "No bailing_hybrid implementation in vllm-mlx as of Nov 30; the lab's day-0 recipe is an SGLang docker image for NVIDIA GPUs.",
+          "issues": []
+        },
+        "ds4": {
+          "status": "none",
+          "label": "Out of scope",
+          "note": "DwarfStar is purpose-built for DeepSeek V4 Flash, V4 PRO and GLM-5.2 and deliberately does not load other checkpoints.",
+          "issues": []
+        }
+      },
+      "QUANT_SOURCES": {
+        "gguf": [
+          "Xylolabs/LingSante-3.1-flash-GGUF"
+        ]
+      },
+      "KV": {
+        "bytes_per_token": 10368,
+        "max_context": 262144,
+        "derivation": "72 text layers; 63 are KDA linear-attention layers holding a fixed recurrent state (excluded) and 9 are Gated MLA full-attention layers. An MLA layer caches one compressed latent per token: (kv_lora_rank 512 + qk_rope_head_dim 64) x 2 (fp16) = 1,152 bytes per layer. 9 x 1,152 = 10,368 bytes/token, so a full 262k context costs 2.7 GB."
+      },
+      "ranks": [],
+      "LADDER": {
+        "gguf": [
+          {
+            "label": "LingSante-3.1-flash-Q8_0",
+            "repo": "Xylolabs/LingSante-3.1-flash-GGUF",
+            "gb": 608.33,
+            "kind": "quant",
+            "bpw": 8.51
+          }
+        ]
+      }
     }
   ],
   "engines": [
