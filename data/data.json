@@ -7195,7 +7195,7 @@
       "CONTEXT": "262k",
       "HF": "inclusionAI/LingSante-3.1-flash",
       "PARAMS_B": 572,
-      "NOTE": "InclusionAI's medical line, released Nov 19 as the successor to Ling-3.0-flash-Sante: a 572B MoE (about 560B excluding the MTP layer, 25B active, 8 of 512 routed + 1 shared experts) with 72 layers split 63 KDA linear-attention over 9 Gated MLA, so the KV cache is 10,368 B/token and a full 262k context costs 2.7 GB on top of the weights. MIT. The lab scores it fifth of 23 configurations on the InclusionMed medical benchmark (45.064 overall) and second behind GPT-6 Astra on professional-behavior suites, but publishes no general-category scores, so it ranks in none of the page's categories. The base ships mixed FP8/BF16 at about 574 GB and the RTN MXFP4 build at 291.7 GiB is aimed at 4xH20 SGLang, so the only Mac path today is Xylolabs' Q8_0 GGUF (about 617 GB, fits no Mac) until a 4-bit quant lands - first runs unverified.",
+      "NOTE": "InclusionAI's medical line, released Nov 19 as the successor to Ling-3.0-flash-Sante: a 572B MoE (about 560B excluding the MTP layer, 25B active, 8 of 512 routed + 1 shared experts) with 72 layers split 63 KDA linear-attention over 9 Gated MLA, so the KV cache is 10,368 B/token and a full 262k context costs 2.7 GB on top of the weights. MIT. The lab scores it fifth of 23 configurations on the InclusionMed medical benchmark (45.064 overall) and second behind GPT-6 Astra on professional-behavior suites, but publishes no general-category scores, so it ranks in none of the page's categories. The base ships mixed FP8/BF16 at about 574 GB and the RTN MXFP4 build at 291.7 GiB is aimed at 4xH20 SGLang, so the only Mac path today is Xylolabs' Q8_0 GGUF (about 608 GB, fits no Mac) until a 4-bit quant lands - first runs unverified.",
       "SOURCES": [
         [
           "Model card",
@@ -7224,19 +7224,19 @@
         "llamacpp": {
           "status": "degraded",
           "label": "Needs 4-bit quant",
-          "note": "bailingmoe3 has been in llama.cpp releases since Aug 17 (PR 26608), so the arch loads; Xylolabs has shipped GGUFs since Nov 28 but the only published rung is Q8_0 at about 617 GB, which fits no Mac. A 4-bit quant (about 350 GB, unmeasured) would fit a 512 GB M3 Ultra; first runs unverified.",
+          "note": "bailingmoe3 has been in llama.cpp releases since Aug 17 (PR 26608), so the arch loads; Xylolabs has shipped GGUFs since Nov 28 but the only published rung is Q8_0 at about 608 GB, which fits no Mac. A 4-bit quant (about 350 GB, unmeasured) would fit a 512 GB M3 Ultra; first runs unverified.",
           "issues": []
         },
         "ollama": {
           "status": "degraded",
           "label": "No library entry",
-          "note": "No Ollama library entry as of Nov 30; pull Xylolabs' GGUF manually. On Mac Ollama defaults to the MLX engine since v0.30 and no MLX quant exists, so the GGUF (llama.cpp bailingmoe3) path is what should work - but the only published rung is Q8_0 at about 617 GB, which fits no Mac. Unverified.",
+          "note": "No Ollama library entry as of Nov 30; pull Xylolabs' GGUF manually. On Mac Ollama defaults to the MLX engine since v0.30 and no MLX quant exists, so the GGUF (llama.cpp bailingmoe3) path is what should work - but the only published rung is Q8_0 at about 608 GB, which fits no Mac. Unverified.",
           "issues": []
         },
         "lmstudio": {
           "status": "degraded",
           "label": "No community quant",
-          "note": "No lmstudio-community GGUF as of Nov 30; the app would load the Xylolabs Q8_0 (about 617 GB, fits no Mac) and only if its bundled engine carries the bailingmoe3 arch that has been in upstream llama.cpp since Aug 17 (PR 26608). Unverified.",
+          "note": "No lmstudio-community GGUF as of Nov 30; the app would load the Xylolabs Q8_0 (about 608 GB, fits no Mac) and only if its bundled engine carries the bailingmoe3 arch that has been in upstream llama.cpp since Aug 17 (PR 26608). Unverified.",
           "issues": []
         },
         "mlxlm": {
