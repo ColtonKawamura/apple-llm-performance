@@ -7292,6 +7292,117 @@
           }
         ]
       }
+    },
+    {
+      "ID": "unlimitedsvg",
+      "NAME": "Unlimited-SVG",
+      "MODALITY": "text",
+      "ARCH": "MoE 3.3B (0.5B active) - 12-layer DeepSeek-V2 GQA (10 heads, 128 head_dim), 64 routed + 2 shared experts (6 active), SAM+CLIP vision encoder",
+      "LICENSE": "MIT",
+      "CONTEXT": "32k",
+      "HF": "baidu/Unlimited-SVG",
+      "PARAMS_B": 3.3,
+      "NOTE": "Baidu's image-to-SVG model, announced Dec 1 with weights on HF since Nov 25: it redraws an input image as structured, editable SVG. Built on the DeepSeek-OCR recipe - a SAM+CLIP encoder compresses a 2048x2048 image into 1024 vision tokens, and a 12-layer DeepSeek-V2 MoE (0.5B active of 3.3B) then decodes the SVG, real-time past 10k tokens. The lab's own serving path is CUDA (x86-64 Linux, NVIDIA GPU). On Apple silicon, llama.cpp loads the Q8_0 GGUF (3.1 GB + 825 MB F16 mmproj) via the deepseek2-ocr arch that has been in releases since Mar 25 (PR 17400); the quant author's verified run was on ROCm and used --no-mmproj-offload because the GPU vision path segfaulted in their build. An 8-bit MLX conversion (dennny123, 3.7 GB) measures ~125 tok/s at ~5.0 GB peak on a 16 GB M4 Mac mini, but it loads via mlx-vlm plus a custom script: mlx-lm has no deepseek_vl_v2 class.",
+      "SOURCES": [
+        [
+          "Model card (architecture, release notes)",
+          "https://huggingface.co/baidu/Unlimited-SVG"
+        ],
+        [
+          "GGUF conversion, sizes and run notes",
+          "https://huggingface.co/markldn/Unlimited-SVG-GGUF"
+        ],
+        [
+          "MLX 8-bit conversion, M4 measurements",
+          "https://huggingface.co/dennny123/Unlimited-SVG-mlx-8bit"
+        ]
+      ],
+      "SCORES": {},
+      "BEST_ENGINE": "llamacpp",
+      "ENGINES": {
+        "llamacpp": {
+          "status": "works",
+          "label": "Runs",
+          "note": "The GGUFs declare the deepseek2-ocr arch (PR 17400, merged Mar 25), which is in the current release b12887; markldn ships Q8_0 (3.1 GB) plus an F16 mmproj (825 MB). The quant author's verified run was on ROCm and used --no-mmproj-offload because the GPU vision path segfaulted in their build, so on a Mac expect the CPU vision encoder; Metal itself is unverified here.",
+          "issues": []
+        },
+        "ollama": {
+          "status": "degraded",
+          "label": "No library entry",
+          "note": "No Ollama library entry as of Dec 1, so it has to be pulled as markldn's GGUF pair. On Mac Ollama defaults to the MLX engine since v0.30 and mlx-lm has no deepseek_vl_v2 class, so the GGUF (llama.cpp deepseek2-ocr) path is the one that should work - unverified.",
+          "issues": []
+        },
+        "lmstudio": {
+          "status": "degraded",
+          "label": "Needs current engine",
+          "note": "No lmstudio-community GGUF as of Dec 1; the app would load markldn's Q8_0 + F16 mmproj only if its bundled engine carries the deepseek2-ocr arch that has been in upstream llama.cpp since Mar 25 (PR 17400). Unverified.",
+          "issues": []
+        },
+        "mlxlm": {
+          "status": "blocked",
+          "label": "No model class",
+          "note": "mlx-lm has no deepseek_vl_v2 class as of Dec 1 (checked mlx_lm/models). dennny123's 8-bit MLX conversion (3.7 GB, ~125 tok/s at ~5.0 GB peak on a 16 GB M4 Mac mini) exists but loads only via mlx-vlm and a custom infer script, not mlx-lm.",
+          "issues": []
+        },
+        "omlx": {
+          "status": "blocked",
+          "label": "No model class",
+          "note": "oMLX's LLM coverage is mlx-lm's plus its hand-written kernels; there is no deepseek_vl_v2 support, so it cannot load the MLX conversion.",
+          "issues": []
+        },
+        "vllmmetal": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "The vLLM Metal multimodal set is Qwen3-VL, PaddleOCR-VL, LFM2/2.5-VL, LFM3-VL and Gemma 4 as of Dec 1; there is no deepseek_vl_v2 or DeepSeek-OCR path.",
+          "issues": []
+        },
+        "vllmmlx": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "vllm-mlx's vision coverage is Gemma 3/4, Qwen3-VL, Pixtral and Llama vision as of Dec 1; there is no deepseek_vl_v2 or DeepSeek-OCR path.",
+          "issues": []
+        },
+        "ds4": {
+          "status": "none",
+          "label": "Out of scope",
+          "note": "DwarfStar is purpose-built for DeepSeek V4 Flash, V4 PRO and GLM-5.2 and deliberately does not load other checkpoints.",
+          "issues": []
+        }
+      },
+      "QUANT_SOURCES": {
+        "gguf": [
+          "markldn/Unlimited-SVG-GGUF"
+        ],
+        "mlx": [
+          "dennny123/Unlimited-SVG-mlx-8bit"
+        ]
+      },
+      "KV": {
+        "bytes_per_token": 61440,
+        "max_context": 32768,
+        "derivation": "GQA, use_mla=false: all 12 layers are full attention with 10 KV heads x 128 head_dim (hidden 1280 / 10 heads). Per layer: 10 x 128 x 2 (K and V) x 2 (fp16) = 5,120 bytes; 12 x 5,120 = 61,440 bytes/token (60 KiB), so a full 32k context costs 2.0 GB. No sliding-window or linear-attention layers to exclude - the first layer is dense and the other 11 are MoE, but every layer attends fully."
+      },
+      "ranks": [],
+      "LADDER": {
+        "gguf": [
+          {
+            "label": "Unlimited-SVG-Q8_0",
+            "repo": "markldn/Unlimited-SVG-GGUF",
+            "gb": 3.13,
+            "kind": "quant",
+            "bpw": 7.58
+          }
+        ],
+        "mlx": [
+          {
+            "label": "Unlimited-SVG-mlx-8bit",
+            "repo": "dennny123/Unlimited-SVG-mlx-8bit",
+            "gb": 3.92,
+            "kind": "quant",
+            "bpw": 9.5
+          }
+        ]
+      }
     }
   ],
   "engines": [
