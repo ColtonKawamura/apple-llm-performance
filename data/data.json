@@ -10191,6 +10191,38 @@
   ],
   "news": [
     {
+      "date": "2026-12-01",
+      "top": [
+        [
+          "InclusionAI ships LingSante-3.1-flash, a 560B medical MoE with 25B active and 1M context",
+          "InclusionAI's medical line, successor to Ling-3.0-flash-Sante (124B total, 5.1B active): a 560B hybrid-linear MoE with 25B active per token, 512 routed plus 1 shared experts (8 active per token), 63 KDA linear-attention layers over 9 Gated MLA, a 1M-token context, and an MIT licence. It is trained for medical reasoning, evidence verification and long-horizon clinical workflows, and the card reports an overall 45.06 on the InclusionMed medical benchmark, fifth of 23 configurations evaluated. The card's recipes are datacenter — SGLang on 8 x H200 (TP8+EP8) or vLLM — and the page tracks llama.cpp as the Mac-side engine, but the shipped FP8 checkpoint is about 560 GB (roughly 280 GB at 4-bit), so this is a multi-node job, not a single-Mac model.",
+          "https://huggingface.co/inclusionAI/LingSante-3.1-flash"
+        ],
+        [
+          "Inkling-2-Mini gets Apple-silicon quants: 17.7 GB MLX OptiQ 4-bit and a 171K-download GGUF",
+          "Thinking Machines' Inkling 2 Mini — a 26B looped mixture of experts (24 layers, the middle 12 looped three times on shared weights so each token passes 48 layer applications, 128 experts with 8 active, Apache-2.0) that ships its routed experts already quantized in NVFP4 and MXFP8 — just gained two Apple-silicon paths. mlx-community's OptiQ mixed-precision 4-bit went up 2026-11-29: 17.7 GB on disk (down from 20.2 GB as shipped, with the vision tower kept at bf16), run through the mlx-optiq toolkit (optiq serve, OpenAI/Anthropic-compatible endpoints) because stock mlx-lm does not yet support the inkling2_loop architecture. ISTA-DASLab's GSQ-RCO GGUF quant has pulled 171,591 downloads and is tagged on Ollama. At 17.7 GB the MLX build fits a 24 GB Mac with room for context; OptiQ's six-metric capability score is 84.93 (GSM8K 96.2, MMLU 81.1, HumanEval 91.5).",
+          "https://huggingface.co/mlx-community/Inkling-2-Mini-OptiQ-4bit"
+        ],
+        [
+          "KRAFTON ships Raon-1 mini: 28.8B-A4.3B MoE with a first-party MLX build, 17.8 GB, 262K context",
+          "KRAFTON AI's Raon-1 mini, trained from scratch for Korean conversation and agentic work: 28.8B total with 4.3B active per token (128 routed experts, 6 plus 1 shared active), 18 Raon Delta Attention layers over 7 Gated MLA, 262K-token context, Apache-2.0. Only the 7 MLA layers hold a KV cache — about 8 KiB per token in BF16, so a full 256K request costs roughly 2 GiB. It ships with first-party Apple-silicon packaging: a KRAFTON MLX checkpoint at 17.8 GB on disk, with a bundled raon_mlx_model.py for six reasoning-effort levels and DFlash2 speculative decoding (the draft adds about 1 GB), plus a GGUF repo where IQ4_XS is 16.2 GB and Q4_K_M 19.7 GB. KRAFTON's own memory table fits a full 256K request in 24 GB with NVFP4, which puts the MLX build within reach of a 24 GB Mac. Headline scores: AIME 2026 96.7, HMMT Feb 2026 87.1, GPQA Diamond 86.0.",
+          "https://huggingface.co/KRAFTON/Raon-1-mini"
+        ]
+      ],
+      "newModels": [
+        [
+          "inclusionAI/ZwZ2-27B-Qwen3.8",
+          "Zooming-without-Zooming-v2 (ZwZ2) on the Qwen3.8-27B backbone: a 27B vision-language model GRPO-trained on about 20K synthesized multi-region questions to connect visual evidence across a full image without any zoom tool at inference. The card's path is PyTorch/transformers in BF16 — about 55 GB for its 27.4B parameters — and no MLX quant or GGUF exists yet, so on a Mac it is a 48 GB-and-up machine at best until someone converts it.",
+          "https://huggingface.co/inclusionAI/ZwZ2-27B-Qwen3.8"
+        ],
+        [
+          "inclusionAI/SingVL_S1_27B",
+          "A 27.8B multimodal decision model built on Qwen3.5-27B (Apache-2.0): instead of free-form chat you submit named questions — choice, yes/no, or a 2-10 level score — over text or JSON plus up to four images, and it returns the probability of each candidate label (public decision index 74.5 text / 84.5 vision). The BF16 checkpoint is about 56 GB and the card's example assumes an accelerator with at least 80 GB of memory; no MLX quant exists yet, so on Apple silicon it is a 4-bit conversion waiting to happen.",
+          "https://huggingface.co/inclusionAI/SingVL_S1_27B"
+        ]
+      ]
+    },
+    {
       "date": "2026-11-30",
       "top": [
         [
@@ -10324,38 +10356,6 @@
           "Raon-1-mini",
           "28.8B-total / 4.3B-active hybrid MoE from KRAFTON AI (18 fixed-state RDA layers + 7 Gated MLA, ~8 KiB/token KV, native 262k context), Apache-2.0, tuned for Korean plus six other languages; first-party GGUF and MLX quants shipped within the hour of the release, but no engine has an RDA class yet, so it is not loadable on a Mac today — the native checkpoint is about 32 GB, mostly FP8.",
           "https://huggingface.co/KRAFTON/Raon-1-mini"
-        ]
-      ]
-    },
-    {
-      "date": "2026-11-24",
-      "top": [
-        [
-          "Inkling 2 Mini's quant ladder fills in: Q2_K to Q8_0 imatrix rungs and a 7.8GB entry point",
-          "Thinking Machines' Inkling 2 Mini - a 26.4B-total, 3.4B-active looped MoE (24 layers of weights, the middle 12 run three times, 8 of 128 experts per token, multimodal text-plus-image, Apache 2.0) - has been on the page since its 20GB NVFP4/MXFP8 checkpoint arrived on Nov 20 with no low-memory options. That changed: bartowski's imatrix ladder now runs Q2_K through Q8_0, unsloth's UD rungs go from a 7.8GB IQ1_S to a 22.9GB Q8_K_XL, and ggml-org's first-party repo carries BF16, IQ4_NL and Q8_0. The card itself recommends 32GB or more of Apple-silicon memory for the native checkpoint (MacBooks, Mac minis and Studios, via Ollama, llama.cpp or Exo Labs), so the ~16.6GB Q4_K_M rung fits a 32GB Mac with room for context, and the sub-8GB IQ rungs put a usable copy in the 16GB-class machine. mlx-community also publishes a 4-bit MLX conversion.",
-          "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
-        ],
-        [
-          "Baidu opens the ERNIE 5.5 Flash Preview: 280B MoE, 14B active, 1M context",
-          "Baidu's first post-trained checkpoint on ERNIE 5.5 Flash Base is a 280B-total MoE with 14B active per token and a 1M-token context window, stretched from 128K in mid-training, under Apache 2.0. The card leads with long-horizon agent work - one 11-hour task produced a complete third-person wuxia game in C++ on Unreal Engine 5.8 - and with FP4 expert weights plus a DSpark draft head for speculative decoding. The as-published checkpoint is 166GB of safetensors, and no GGUF or MLX quant exists yet, so the realistic Apple-silicon target is a 512GB-class Mac Studio once the first quant lands; the model_type (ernie5_5_moe) is new to the engine tables, so loadability is unverified. Baidu says post-training is still in progress and this is an intermediate checkpoint, not a final release.",
-          "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
-        ],
-        [
-          "InclusionAI ships Ling-3.2-air: 124B hybrid-linear MoE with 5.5B active, MIT",
-          "Ling-3.2-air is InclusionAI's open-weight native multimodal model sharing the Ling-3.0-flash-VL architecture: a hybrid-linear MoE of 35 KDA and 7 Gated-MLA layers, 124B total with 5.5B active (512 routed experts, 8 activated), MIT-licensed, with a 262K-context recipe in the card. Its headline numbers are the agentic deltas over the predecessor - AutomationBench-AA up from 15.7% to 61%, AA-Briefcase Elo from 987 to 1340, Terminal-Bench 4.0 from 0% to 27% - and a 23 on the Artificial Analysis Intelligence Index v5.0.1. The as-published checkpoint is 129GB, so today it points at a 256GB-class Mac; no Mac quant has been published, but mlx-community already converts the Ling family, so a 4-bit rung is the expected next step, and 5.5B active per token should decode quickly once one lands.",
-          "https://huggingface.co/inclusionAI/Ling-3.2-air"
-        ]
-      ],
-      "newModels": [
-        [
-          "inclusionAI/Ling-3.2-air",
-          "124B-total / 5.5B-active hybrid-linear MoE, native multimodal, MIT, 262K context; 129GB as-published so a 256GB-class Mac for now, no Mac quant yet",
-          "https://huggingface.co/inclusionAI/Ling-3.2-air"
-        ],
-        [
-          "baidu/ERNIE-5.5-Flash-Preview",
-          "280B-total / 14B-active MoE, 1M context, Apache 2.0; 166GB FP4 checkpoint targets a 512GB-class Mac, no GGUF/MLX quant yet and engine support unverified",
-          "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
         ]
       ]
     }
