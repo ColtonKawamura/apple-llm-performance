@@ -144,3 +144,15 @@ not recorded" means the repo states the choice but not why.
       because "Two older addresses on dreamingwell.com still receive traffic
       and always will" and "GitHub Pages cannot issue a 301."
     - Source: `README.md:8-13`; `tracker/make_redirect.py` (docstring).
+
+19. **Every use-case category keeps at most its top 10 models.**
+    - Why: Colton's request (2026-12-02): the website and its refresh should
+      keep at most the top 10 models per category. The AA imports had left
+      Context Window with 169 ranked rows and Latency with 75, so a category
+      view was a 180-row wall and every writer could grow it again. The cap
+      makes each category a readable top-ten list and bounds the file.
+    - Rejected: keeping every row and slicing only in the renderer. The data
+      would still grow without bound, every consumer would need its own
+      slice, and a cron writer would keep re-adding rows that never show.
+    - Source: Colton's message, 2026-12-02; enforced by `registry.MAX_RANK`,
+      `tracker/validate.py`, `tracker/fetch_aa.py`, `tracker/add_model.py`.

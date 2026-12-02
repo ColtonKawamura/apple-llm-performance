@@ -25,6 +25,12 @@ DATA_FILE = os.path.join(DATA, "data.json")
 MODALITIES = ["text", "image", "video", "audio"]
 STATUSES = ["works", "degraded", "blocked", "none"]
 
+# A use-case category keeps only its top MAX_RANK models: the page's category
+# view shows those and nothing else, and validate.py refuses a longer RANK.
+# The cap lives here because this file owns the schema; the writers
+# (fetch_aa.py, add_model.py) import it rather than repeating the number.
+MAX_RANK = 10
+
 # works/degraded/blocked/none -> the CSS verdict classes the page uses
 SCLASS = {"works": "ready", "degraded": "degraded", "blocked": "blocked", "none": "unknown"}
 
@@ -134,7 +140,7 @@ MATRIX = {
 # ------------------------------------------------------------------ use cases
 USE_CASE_MODULES.sort(key=lambda m: (m.get("DISPLAY_ORDER", 9999), m["ID"]))
 USE_CASES = [{"id": m["ID"], "label": m["LABEL"], "mod": m["MODALITY"], "gate": m.get("FIDELITY_GATE"),
-              "axis": m["AXIS"], "rank": [tuple(r) for r in m["RANK"]]}
+              "axis": m["AXIS"], "rank": [tuple(r) for r in m["RANK"]][:MAX_RANK]}
              for m in USE_CASE_MODULES]
 
 

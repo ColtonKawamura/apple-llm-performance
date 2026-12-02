@@ -19,8 +19,9 @@ concurrent contexts fit in what's left.
 
 The model list is Artificial Analysis' open-weights leaderboard, so the "What
 for?" chips rank on its published Intelligence Index, cost per task, time per
-task, latency and context window. Engine compatibility is tracked separately
-and only exists for models someone has actually evaluated on Apple silicon.
+task, latency and context window, each keeping its top ten models. Engine
+compatibility is tracked separately and only exists for models someone has
+actually evaluated on Apple silicon.
 Most AA-listed models have no Mac data yet; the page says so rather than
 guessing. Corrections and additions are welcome — open an issue or send a PR.
 Everything the page renders from is in this repo, in `data/data.json`.

@@ -65,9 +65,9 @@ def load_data():
 
 def check_schema_version(d):
     meta = d.get("_meta") or {}
-    if meta.get("schema_version") != 1:
+    if meta.get("schema_version") != 2:
         err(DATA_FILE, f"unsupported _meta.schema_version {meta.get('schema_version')!r}; "
-                       "this checkout's tracker/ code speaks version 1")
+                       "this checkout's tracker/ code speaks version 2")
 
 
 # ------------------------------------------------------------------- engines
@@ -250,8 +250,12 @@ def check_use_cases(d):
             err(w, f"DISPLAY_ORDER {order} already used by {seen_order[order]}")
         else:
             seen_order[order] = m["ID"]
+        rank_rows = m.get("RANK", [])
+        if len(rank_rows) > R.MAX_RANK:
+            err(w, f"RANK holds {len(rank_rows)} rows; a category keeps at most "
+                   f"its top {R.MAX_RANK}")
         seen = set()
-        for entry in m.get("RANK", []):
+        for entry in rank_rows:
             if not isinstance(entry, list) or len(entry) != 3:
                 err(w, f"RANK entry {entry!r} must be [model_id, metric, value]")
                 continue

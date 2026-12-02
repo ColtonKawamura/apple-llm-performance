@@ -86,6 +86,10 @@ changing the picker never reloads the page.
 - The gate before any push: validate, build, check output — locally
   (AGENTS.md:22-32) and in CI (`validate.yml`).
 - `docs/` is generated and gitignored; CI publishes it (AGENTS.md:509).
+- Every use-case `RANK` holds at most its top 10 models (`registry.MAX_RANK`):
+  the writers (`fetch_aa.py`, `add_model.py`) cap on write, `validate.py`
+  errors on a longer list, and the page's category view renders only those
+  rows; the full list (no category chosen) still shows every model.
 - A schema change happens in `registry.py` and `validate.py` together, in a
   commit of its own, with the `_meta.schema_version` bump in the same commit
   (AGENTS.md:85, 174-176).
