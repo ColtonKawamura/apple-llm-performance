@@ -6,7 +6,8 @@ model". Feed it a compact description of the model and it does everything the
 rest of the pipeline does, in order:
 
     1. writes (or updates) the model's entry in data/data.json
-    2. appends its curated ranks to the use cases it names
+    2. appends its curated ranks to the use cases it names, where the
+       category still has room in its top ten
     3. measures its quant ladder from Hugging Face (tracker/measure.py)
     4. validates, builds and checks the page - exactly what CI runs
     5. commits and pushes, so the site gets rebuilt
@@ -67,6 +68,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "data", "data.json")
+
+# The schema's per-category cap; imported so the number has one home.
+sys.path.insert(0, HERE)
+from registry import MAX_RANK  # noqa: E402
 
 ID_RE = re.compile(r"^[a-z][a-z0-9]*$")
 
@@ -131,6 +136,11 @@ def apply_entry(d, spec, dry):
             die(f"ranks names use case {uc_id!r}, which does not exist in data/data.json")
         if any(r[0] == mid for r in uc["RANK"]):
             rank_notes.append(f"ranks: {uc_id} already lists {mid}; left untouched")
+        elif len(uc["RANK"]) >= MAX_RANK:
+            rank_notes.append(
+                f"ranks: {uc_id} already holds its top {MAX_RANK}; {mid} "
+                + ("would not be appended" if dry else "was not appended")
+                + " - swap a model out in data/data.json if this one belongs")
         elif dry:
             rank_notes.append(f"ranks: would append {mid} to {uc_id} RANK")
         else:

@@ -15,7 +15,8 @@ benchmarks: one test per category, one scale, so every bar is directly
 comparable - the page's own rule against ranking across suites. Each category
 here owns exactly one use-case entry (aaindex, agentic, coding, terminal,
 science, knowledge, hallucination, gdpval, industry) and this script is its
-source of truth: it creates the entry if missing and replaces it in place.
+source of truth: it creates the entry if missing and replaces it in place,
+keeping at most the category's top 10 models (the schema's MAX_RANK).
 The task categories it does not own (computer, concurrency, longctx, media)
 are never touched.
 
@@ -48,6 +49,10 @@ import urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "data", "data.json")
+
+# The schema's per-category cap; imported so the number has one home.
+sys.path.insert(0, HERE)
+from registry import MAX_RANK  # noqa: E402
 
 API_BASE = "https://artificialanalysis.ai/api/v2"
 API_KEY = os.environ.get("AA_API_KEY", "")
@@ -234,6 +239,7 @@ def main():
 
     old = {u["ID"]: u.get("RANK", []) for u in data["useCases"]}
     new_rank = {}
+    cut_ids = {}
     for cat in CATS:
         rows = []
         for m in text_models:
@@ -246,7 +252,9 @@ def main():
             rows.append((val, [m["ID"], label, fmt_val(val, how)]))
         rows.sort(key=lambda r: -r[0])
         rows = [r for _, r in rows]
-        new_rank[cat["id"]] = rows
+        # A category keeps only its top 10 models; the rest are not written.
+        new_rank[cat["id"]] = rows[:MAX_RANK]
+        cut_ids[cat["id"]] = {r[0] for r in rows[MAX_RANK:]}
         if len(old.get(cat["id"], [])) >= REGRESSION_MIN and not rows:
             die(f"category {cat['id']} had {len(old[cat['id']])} rows and now "
                 f"zero; looks like a renamed AA field, refusing to blank it")
@@ -261,7 +269,9 @@ def main():
             print(f"   {row[0]:12s} {row[1]:22s} {row[2]:>7s}  {tag}")
         for mid in o:
             if mid not in {r[0] for r in rows}:
-                print(f"   {mid:12s} {'-':22s}           dropped (no AA figure)")
+                why = ("outside the top 10" if mid in cut_ids[cat["id"]]
+                       else "dropped (no AA figure)")
+                print(f"   {mid:12s} {'-':22s}           {why}")
 
     if args.dry_run:
         print("\ndry run, wrote nothing")
