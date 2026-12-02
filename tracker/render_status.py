@@ -916,7 +916,7 @@ STYLE = r"""
     text-decoration: none; color: inherit; position: relative;
     transition: background .15s ease, border-color .15s ease, transform .15s ease; }
   .ix-row:hover, .ix-row:focus-visible { background: var(--panel-3); border-color: var(--line); transform: translateY(-1px); }
-  .ix-row.uc-out-of-scope { opacity: .45; }
+
   .ix-row.v-toolarge { opacity: .7; }
   .ix-rank { font-family: var(--f-disp); font-weight: 700; font-size: 1rem; color: var(--muted);
     font-variant-numeric: tabular-nums; text-align: center; display: grid; place-items: center; height: 2rem;
@@ -1344,6 +1344,7 @@ TEMPLATE = """<title>Apple LLM Performance Tracker</title>
       <summary><h2>Reading the scores</h2></summary>
     <ul>
       <li><strong>The five jobs are Artificial Analysis figures, not ours.</strong> Intelligence is the AA Intelligence Index (0&ndash;100, higher is better). Cost is the weighted average USD to run one Intelligence Index task (lower is better). Speed is time per task in minutes (lower is better). Latency is seconds to the first answer token. Context is the maximum context window in tokens. AA publishes no comparable agentic, coding or terminal suites in the free feed this page uses, which is why those categories are gone.</li>
+      <li><strong>Each job lists its top ten only.</strong> The chips rank the ten best models on that figure; a model outside a job's top ten keeps its card and still shows in the full list, but it is not ranked under that job.</li>
       <li>Treat the AA figures as a shortlist filter, not a verdict on your workload: they are API measurements, and a local 4-bit build will not match the vendor's serving stack. Verify the shortlist on your own context-rot harness.</li>
       <li>Nothing on this page has been measured on M5 Ultra hardware.</li>
       <li><strong>Weights are measured only where a build exists.</strong> For the five models with engine data, weights are the summed file sizes of the linked repository &mdash; safetensors for MLX builds, GGUF for the rest. Every other model is listed from Artificial Analysis with no quantisation build, so its size is an estimate of ~1.5 GB per billion parameters (12-bit) and is marked <strong>~</strong> and <strong>*</strong>. An estimate is not a build you can download.</li>
@@ -1909,7 +1910,7 @@ TEMPLATE = """<title>Apple LLM Performance Tracker</title>
       return hay.indexOf(term) !== -1;
     }};
     document.querySelectorAll(".ix-row").forEach(function (r) {{
-      r.classList.remove("uc-best", "uc-out-of-scope", "j1", "multi");
+      r.classList.remove("uc-best", "j1", "multi");
       r.hidden = !inMod(r.getAttribute("data-mod") || "text") || !matches(r);
     }});
     document.querySelectorAll(".ix-row").forEach(function (r) {{
@@ -2040,7 +2041,9 @@ TEMPLATE = """<title>Apple LLM Performance Tracker</title>
       document.querySelectorAll(".ix-row").forEach(function (r) {{
         var mid = r.getAttribute("data-model");
         var ranked = pos[mid] !== undefined;
-        if (!ranked) r.classList.add("uc-out-of-scope");
+        // A job keeps only its top ten. A model outside them is not shown
+        // under it at all; clearing the chips brings the full list back.
+        if (!ranked) {{ r.hidden = true; return; }}
         var usable = usableSet[mid];
         var orderIdx = usable
           ? (combined ? rankBy.indexOf(mid) : pos[mid])
@@ -2101,14 +2104,17 @@ TEMPLATE = """<title>Apple LLM Performance Tracker</title>
           " is either too large here, or only fits at a precision below what " +
           (combined ? "the strictest chosen job tolerates. Add memory, add a machine, or choose fewer or easier jobs"
                     : "this job tolerates. Add memory, add a machine, or pick a different job") +
-          ".</span>";
+          (combined ? ". Only each job's top ten models are listed." : ". Only the job's top ten models are listed.") +
+          "</span>";
       }}
     }}
 
     // A filter that hides everything wins over the job message: the reason the
     // table is empty is the search box, not the cluster.
     if (term && ucOut && !document.querySelector(".ix-row:not([hidden])")) {{
-      ucOut.innerHTML = "<strong>No model matches &ldquo;" + esc(term) + "&rdquo;.</strong>";
+      ucOut.innerHTML = ucs.length
+        ? "<strong>No model in the selected top ten matches &ldquo;" + esc(term) + "&rdquo;.</strong>"
+        : "<strong>No model matches &ldquo;" + esc(term) + "&rdquo;.</strong>";
     }}
 
     var p = new URLSearchParams();
