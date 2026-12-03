@@ -8271,6 +8271,11 @@
           "severity": "medium",
           "headline": "model: add Inkling 2 (stacked on Inkling 1)",
           "why": "Competing PR (2026-11-13) implementing Inkling 2 on top of the Inkling 1 architecture work. Whichever of this or #32217 merges unblocks the GGUF quants."
+        },
+        "31925": {
+          "severity": "medium",
+          "headline": "llama.cpp PR adding ERNIE 5.5 (ernie5_5_moe) support",
+          "why": "Until it merges, the Xylolabs and midagedev GGUFs and inferencerlabs MLX quants of ERNIE 5.5 Flash Preview cannot run on any engine on this page"
         }
       }
     },
@@ -8808,7 +8813,8 @@
     "ggml-org/llama.cpp#32217",
     "ggml-org/llama.cpp#32187",
     "ml-explore/mlx-lm#2061",
-    "ml-explore/mlx-lm#2086"
+    "ml-explore/mlx-lm#2086",
+    "ggml-org/llama.cpp#31925"
   ],
   "news": [
     {
