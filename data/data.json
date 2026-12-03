@@ -8812,6 +8812,33 @@
   ],
   "news": [
     {
+      "date": "2026-12-03",
+      "top": [
+        [
+          "Inkling 2 Mini lands on Apple silicon in a 17.7 GB MLX quant",
+          "Thinking Machines' Inkling 2 Mini is a 26B-parameter looped mixture-of-experts model: 24 layers where the middle 12 run three times (48 layer applications per token), routing each token to 8 of 128 experts. An OptiQ mixed-precision 4-bit MLX quant of it just shipped at 17.7 GB on disk (down from 20.2 GB as released), and it loads through mlx-optiq on mlx 0.32.4 because mlx-lm does not support the looped architecture yet, exposing an OpenAI- and Anthropic-compatible endpoint. At 17.7 GB it fits a 32 GB Mac with headroom for context, and it posts an 84.93 six-metric capability mean (91.5% HumanEval, 96.2% GSM8K, 81.1% MMLU).",
+          "https://huggingface.co/mlx-community/Inkling-2-Mini-OptiQ-4bit"
+        ],
+        [
+          "Amazon Ergo: a 1.1T frontier SWE model that no Mac can hold",
+          "Amazon Frontier Model Research released Ergo (1 December) under its own open-weights license: a 1.1-trillion-parameter mixture-of-experts with 55B active per token and a 1M-token context, aimed at software engineering and agentic work (74.2% DeepSWE, 31.5% FrontierSWE v2, 46.2% Terminal-Bench 4.0). The checkpoints are 626 GB (MXFP4), 1.17 TB (MXFP8) and 2.22 TB (BF16), served on SGLang or vLLM from day one, with no Apple-silicon engine and no Mac able to hold 626 GB, so this is a datacenter model rather than a local one. Its value to the local scene is as the new open-weights frontier line to benchmark against.",
+          "https://huggingface.co/Amazon-FMR/Ergo"
+        ],
+        [
+          "Recursive releases Flint 1.1, a 39.8B Apache-2.0 coding-agent MoE",
+          "Recursive's Flint 1.1 is a decoder-only MoE with 39.8B total parameters (about 2.5B active per token) built for coding agents: it investigates codebases, fixes bugs and writes tests, across 49 layers (35 sliding-window, 14 full-attention) with a documented 262K context. It is Apache 2.0 and scores 91.5% SWE-bench Pro v2, 64.5% Terminal-Bench 2.1 and 96.2% IFEval while holding accuracy under 4-bit quantization. The open repository is the ~80 GB BF16 checkpoint for a datacenter GPU via SGLang on one B300 or H200; Recursive is preparing quantized variants for Apple Silicon separately, so a Mac-runnable 4-bit build is on the way rather than in this repo.",
+          "https://huggingface.co/RecursiveSI/flint-v1.1"
+        ]
+      ],
+      "newModels": [
+        [
+          "RecursiveSI/flint-v1.1",
+          "A 39.8B-parameter mixture-of-experts coding-agent model (about 2.5B active per token, Apache 2.0, 262K context). The open repo is the ~80 GB BF16 datacenter checkpoint, but a 4-bit Apple Silicon quant is being prepared separately and the model is already on Ollama, so it runs locally on a Mac.",
+          "https://huggingface.co/RecursiveSI/flint-v1.1"
+        ]
+      ]
+    },
+    {
       "date": "2026-12-02",
       "top": [
         [
@@ -8945,27 +8972,6 @@
           "Inkling 2 Mini gets a Mac path: Ollama entry and GGUF for the 20GB looped MoE",
           "Thinking Machines Lab's Inkling 2 Mini (Nov 20, Apache-2.0) is a 26.4B multimodal MoE with 3.4B active - a 24-layer looped transformer whose middle 12 layers run three times per token, 1M context - distributed as a single ~20GB checkpoint in mixed NVFP4/MXFP8. The Apple-silicon path just landed: Ollama added inkling-2-mini (67.7K pulls on its library page), the model card names Ollama and Exo Labs for 32GB+ Macs, and ggml-org/Unsloth GGUFs - 4-bit IQ4_NL that fits in 32 GB, plus near-lossless Q8_0 - run it on llama.cpp and the Llama App. The card cautions that looped-model support in local runtimes is new, so speed varies by runtime.",
           "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
-        ]
-      ],
-      "newModels": []
-    },
-    {
-      "date": "2026-11-26",
-      "top": [
-        [
-          "PrismML ships Ternary Bonsai 2.5 27B: 5.93 GB agentic build of Qwen3.8-27B",
-          "PrismML's agentic Ternary Bonsai 2.5 27B is a ternary (1.76 bits per weight) re-encoding of the Qwen3.8-27B hybrid-attention architecture, with the PTQ1_0 GGUF at 5.93 GB versus 53.8 GB for FP16. It runs on stock llama.cpp - the Q2_0 file on upstream llama.cpp today, PTQ1_0 under upstream review - on Metal, CPU, or CUDA, and is Apache-2.0 with a 262K context. On agentic work it claims 90% of FP16, up from 63% for Bonsai 2: SWE-bench Verified 75.6 (from 60.8), Terminal-Bench 2.1 60.1 (from 52.8), DeepSWE 27.0 (from 0), the strongest agentic build under 10 GB it compared. An optional mmproj file adds a 0.47B vision tower, and the MTP draft head enables speculative decoding.",
-          "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
-        ],
-        [
-          "Qwen3.8-27B drops to 18.1 GB: MACaQ 4-bit MLX build",
-          "mlx-community's MACaQ W4A16 build of Qwen3.8-27B is a calibrated MXFP4 4-bit quantization (4.25 bits per weight, bf16 activations) of the 27B flagship: 18.1 GB versus 54.7 GB for bf16, Apache-2.0, text-only. It runs on MLX through mlx-lm using a ~100-line bundled loader (loaded with trust_remote_code - a plain mxfp4 load drops the per-channel scale and rotation and outputs garbage) on stock MLX's mxfp4 matmul. Measured on an M5 Max, greedy decode is 26-31 tok/s (about 9 tok/s for bf16) with 23.6 GB peak memory, and WikiText-2/C4 top-1 agreement with bf16 is 92.6% / 92.9%, edging out the stock mlx_lm 4-bit affine.",
-          "https://huggingface.co/mlx-community/Qwen3.8-27B-MACaQ-W4A16-mlx"
-        ],
-        [
-          "Microsoft releases Aion 1.0 Instruct: 2.3B MIT-licensed on-device SLM",
-          "Microsoft's Windows Applied Sciences Group has published Aion 1.0 Instruct, the 2.3B-parameter on-device SLM that will become the Windows OS small model by the end of January 2027. It is MIT-licensed with a 32K context and is tuned for on-device document, chat, and summarization work in eight languages. The unquantized checkpoint is out now - about 4.6 GB in 16-bit, and with GGUF listed among the supported formats it will run on llama.cpp on Metal on any Mac - with quantized versions to follow. Community evals rank it #2 in the sub-3B class: GSM8K 74.91, MMLU-Pro 33.35, GPQA Diamond 28.18.",
-          "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B"
         ]
       ],
       "newModels": []
