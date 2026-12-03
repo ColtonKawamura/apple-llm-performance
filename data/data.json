@@ -8276,6 +8276,11 @@
           "severity": "medium",
           "headline": "llama.cpp PR adding ERNIE 5.5 (ernie5_5_moe) support",
           "why": "Until it merges, the Xylolabs and midagedev GGUFs and inferencerlabs MLX quants of ERNIE 5.5 Flash Preview cannot run on any engine on this page"
+        },
+        "33577": {
+          "severity": "medium",
+          "headline": "ERNIE 5.5 converter layout mismatch with the official Preview checkpoint",
+          "why": "A Mac reporter built the #31925 branch and the converter produces a wrong layout for the official baidu/ERNIE-5.5-Flash-Preview checkpoint, so even the pending PR may not load the Preview yet; the reporter offers a supersede PR"
         }
       }
     },
@@ -8814,7 +8819,8 @@
     "ggml-org/llama.cpp#32187",
     "ml-explore/mlx-lm#2061",
     "ml-explore/mlx-lm#2086",
-    "ggml-org/llama.cpp#31925"
+    "ggml-org/llama.cpp#31925",
+    "ggml-org/llama.cpp#33577"
   ],
   "news": [
     {
