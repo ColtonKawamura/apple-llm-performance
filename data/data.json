@@ -7403,6 +7403,252 @@
           }
         ]
       }
+    },
+    {
+      "ID": "ernie55flashpreview",
+      "NAME": "ERNIE 5.5 Flash Preview",
+      "MODALITY": "text",
+      "ARCH": "MoE 280B total / 14B active - 43 layers (1 dense + 42 MoE), 37 HCA (one cached entry per 128 tokens, head dim 512) + 6 MLA-DSA (head dim 256), 512 routed (top-10) + 1 shared expert, DSpark draft head - ernie5_5_moe",
+      "LICENSE": "Apache-2.0",
+      "CONTEXT": "1M",
+      "HF": "baidu/ERNIE-5.5-Flash-Preview",
+      "PARAMS_B": 299.6,
+      "NOTE": "Baidu's mid-post-training checkpoint of the ERNIE 5.5 Flash MoE: 280B total / 14B active per token (300B resident with the DSpark draft head), 1M context, blockwise FP8 with MXFP4 expert weights (W4A8, quantization-aware trained), and a DSpark draft head for speculative decoding. Thirty-seven of its 43 layers use Heavily Compressed Attention, caching one entry per 128 tokens, so the fp16 KV cost is only 7.2 KB/token. Baidu's own table: Terminal-Bench 4.0 46.5, DeepSWE v1.1 71.2, APEX-Agents 1.1 64.2, HLE (w/o tools) 46.4. Nothing on this page can load it yet: no ernie5_5_moe arch in llama.cpp - PR ggml-org/llama.cpp#31925 is open, and a Mac reporter says that branch's converter has a layout mismatch with the official Preview checkpoint and offers a working DSpark draft path (ggml-org/llama.cpp#33577) - no mlx-lm model class, no Ollama library entry, no ERNIE in vLLM Metal. Xylolabs' and midagedev's GGUFs and inferencerlabs' MLX quants sit idle until an arch lands; the lab serves it on CUDA with SGLang or its vLLM-ERNIE plugin.",
+      "SOURCES": [
+        [
+          "Model card (all scores)",
+          "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
+        ],
+        [
+          "llama.cpp PR 31925 (ERNIE 5.5 support)",
+          "https://github.com/ggml-org/llama.cpp/pull/31925"
+        ],
+        [
+          "Baidu release post",
+          "https://ernie.baidu.com/release/ernie-5-5-flash-preview/"
+        ]
+      ],
+      "SCORES": {
+        "agenticCoding": [
+          [
+            "Terminal-Bench 4.0",
+            "46.5"
+          ],
+          [
+            "DeepSWE v1.1",
+            "71.2"
+          ],
+          [
+            "ProgramBench (Almost Solved)",
+            "29.5"
+          ],
+          [
+            "NL2Repo-Bench",
+            "64.8"
+          ],
+          [
+            "Terminal-Bench-Science 0.1",
+            "21.0"
+          ],
+          [
+            "CookieBench",
+            "88.2"
+          ],
+          [
+            "BlenderWorld (text-only)",
+            "79.0"
+          ]
+        ],
+        "knowledgeWork": [
+          [
+            "AutomationBench",
+            "61.9"
+          ],
+          [
+            "APEX-Agents 1.1",
+            "64.2"
+          ],
+          [
+            "DRACO",
+            "84.9"
+          ],
+          [
+            "SpreadsheetBench V2",
+            "36.4"
+          ],
+          [
+            "OfficeQA Pro V2",
+            "67.9"
+          ]
+        ],
+        "agent": [
+          [
+            "Agents' Last Exam (CLI)",
+            "29.0"
+          ],
+          [
+            "SkillsBench 1.1 (text-only)",
+            "73.5"
+          ],
+          [
+            "Toolathlon-Verified",
+            "75.0"
+          ],
+          [
+            "MCP-Atlas",
+            "84.6"
+          ],
+          [
+            "BrowseComp",
+            "87.4"
+          ]
+        ],
+        "reasoning": [
+          [
+            "HLE (w/o tools, text-only)",
+            "46.4"
+          ],
+          [
+            "AA-Omniscience-Public",
+            "25.2"
+          ],
+          [
+            "AA-LCR v1.1",
+            "79.0"
+          ]
+        ]
+      },
+      "BEST_ENGINE": "llamacpp",
+      "ENGINES": {
+        "llamacpp": {
+          "status": "blocked",
+          "label": "Awaiting PR",
+          "note": "No ernie5_5_moe arch in llama.cpp as of Dec 3; PR ggml-org/llama.cpp#31925 adds ERNIE 5.5 (the Base model shares the Preview's arch and tokenizer), and a Mac reporter says that branch's converter has a layout mismatch with the official Preview checkpoint and offers a working DSpark draft path (ggml-org/llama.cpp#33577). Xylolabs' and midagedev's GGUFs sit idle until it lands.",
+          "issues": [
+            "ggml-org/llama.cpp#31925",
+            "ggml-org/llama.cpp#33577"
+          ]
+        },
+        "ollama": {
+          "status": "blocked",
+          "label": "No library entry",
+          "note": "ollama.com/library 404s for every ERNIE 5.5 slug as of Dec 3, and Ollama's llama.cpp path needs the ernie5_5_moe arch that does not exist yet.",
+          "issues": []
+        },
+        "lmstudio": {
+          "status": "blocked",
+          "label": "No arch",
+          "note": "No lmstudio-community quant and no ernie5_5_moe in the bundled llama.cpp engine as of Dec 3, so the app has nothing it can load.",
+          "issues": []
+        },
+        "mlxlm": {
+          "status": "blocked",
+          "label": "No model class",
+          "note": "mlx-lm has ernie4_5 and ernie4_5_moe but no ernie5_5 class as of Dec 3, so inferencerlabs' MLX quants sit idle.",
+          "issues": []
+        },
+        "omlx": {
+          "status": "blocked",
+          "label": "No model class",
+          "note": "oMLX's LLM coverage is mlx-lm's plus its hand-written kernels; there is no ernie5_5 support, so it cannot load the MLX quants.",
+          "issues": []
+        },
+        "vllmmetal": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "No ERNIE in the vLLM Metal supported-models table as of Dec 3; Baidu serves the model on CUDA with SGLang or its vLLM-ERNIE plugin.",
+          "issues": []
+        },
+        "vllmmlx": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "No ERNIE 5.5 implementation in vllm-mlx as of Dec 3.",
+          "issues": []
+        },
+        "ds4": {
+          "status": "none",
+          "label": "Out of scope",
+          "note": "DwarfStar is purpose-built for DeepSeek V4 Flash, V4 PRO and GLM-5.2 and deliberately does not load other checkpoints.",
+          "issues": []
+        }
+      },
+      "QUANT_SOURCES": {
+        "gguf": [
+          "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+          "midagedev/ERNIE-5.5-Flash-Preview-GGUF"
+        ],
+        "mlx": [
+          "inferencerlabs/ERNIE-5.5-Flash-Preview-MLX"
+        ]
+      },
+      "KV": {
+        "bytes_per_token": 7208,
+        "max_context": 1048576,
+        "derivation": "Of 43 layers, 6 keep token-level MLA-compressed history (compress_ratio -2, mqa_dsa): 6 x (kv_lora_rank 512 + qk_rope_head_dim 64) x 2 (fp16) = 6,912 B/token. The other 37 are HCA, which caches one 512-dim compressed entry (kv_lora_rank) per 128 tokens: 37 x 512 x 2 / 128 = 296 B/token. Total 7,208 B/token at fp16; the model's native FP8 KV cache halves it."
+      },
+      "ranks": [],
+      "LADDER": {
+        "gguf": [
+          {
+            "label": "ERNIE-5.5-Flash-Preview-MXFP4-BF16",
+            "repo": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+            "gb": 162.2,
+            "kind": "quant",
+            "bpw": 4.33
+          },
+          {
+            "label": "ERNIE-5.5-Flash-Preview-F8M4",
+            "repo": "midagedev/ERNIE-5.5-Flash-Preview-GGUF",
+            "gb": 155.08,
+            "kind": "quant",
+            "bpw": 4.14
+          },
+          {
+            "label": "ERNIE-5.5-Flash-Preview-Q3_K_M",
+            "repo": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+            "gb": 138.51,
+            "kind": "quant",
+            "bpw": 3.7
+          },
+          {
+            "label": "ERNIE-5.5-Flash-Preview-IQ3_XXS",
+            "repo": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+            "gb": 127.23,
+            "kind": "quant",
+            "bpw": 3.4
+          },
+          {
+            "label": "ERNIE-5.5-Flash-Preview-Q2_K",
+            "repo": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+            "gb": 108.21,
+            "kind": "quant",
+            "bpw": 2.89
+          },
+          {
+            "label": "ERNIE-5.5-Flash-Preview-IQ2_XXS",
+            "repo": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+            "gb": 82.84,
+            "kind": "quant",
+            "bpw": 2.21
+          },
+          {
+            "label": "ERNIE-5.5-Flash-Preview-IQ1_M",
+            "repo": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+            "gb": 72.97,
+            "kind": "quant",
+            "bpw": 1.95
+          }
+        ],
+        "mlx": [
+          {
+            "label": "ERNIE-5.5-Flash-Preview-MLX",
+            "repo": "inferencerlabs/ERNIE-5.5-Flash-Preview-MLX",
+            "gb": 191.15,
+            "kind": "quant",
+            "bpw": 5.1
+          }
+        ]
+      }
     }
   ],
   "engines": [
