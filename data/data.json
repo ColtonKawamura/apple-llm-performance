@@ -7649,6 +7649,190 @@
           }
         ]
       }
+    },
+    {
+      "ID": "molmoweb227b",
+      "NAME": "MolmoWeb2-27B",
+      "MODALITY": "text",
+      "ARCH": "Dense 27B on the Qwen3.5 backbone - 64 layers (48 linear-attention + 16 full-attention, GQA 24 query / 4 KV heads, head dim 256), Qwen3.5 vision encoder fine-tuned end to end, 1 MTP head - qwen3_5",
+      "LICENSE": "Apache-2.0",
+      "CONTEXT": "256k",
+      "HF": "allenai/molmoweb2_27B",
+      "PARAMS_B": 27,
+      "NOTE": "Ai2's visual web agent, the final RL checkpoint of the MolmoWeb2 family: a Qwen3.5-27B backbone fine-tuned end to end - including the vision encoder - so that given a browser screenshot and a task it emits the next action (click, type, scroll, visit URL) as a Qwen tool call, trained with SFT on distilled trajectories then GRPO-RL on live websites. It was trained on 16k-token sequences, so the 256k window beyond that is unexercised. The card's own numbers: WebVoyager 94.2, Online-Mind2Web 75.3 (GPT-6 Luna judge), DeepShop 68.4, Odysseys 46.0 - Ai2 calls it on par with GLM 5.3 Flash, roughly 12x its size. It is a specialist: one instruction, a fixed action space, no follow-up input, and it is explicitly not trained for coding or open-ended agentic work. On Apple silicon it runs with its screenshot input on llama.cpp (bartowski's IQ2-Q8_0 ladder plus an mmproj for the Qwen3.5 vision encoder) and natively multimodal on vLLM Metal; the MLX side has no quants and no vision path. BF16 weights are 54.7 GB, so full precision wants a 128 GB Mac.",
+      "SOURCES": [
+        [
+          "Model card (all scores)",
+          "https://huggingface.co/allenai/molmoweb2_27B"
+        ],
+        [
+          "MolmoWeb2 paper",
+          "https://allenai.org/papers/molmoweb2"
+        ]
+      ],
+      "SCORES": {
+        "webAgent": [
+          [
+            "WebVoyager",
+            "94.2"
+          ],
+          [
+            "Online-Mind2Web (GPT-6 Luna judge)",
+            "75.3"
+          ],
+          [
+            "DeepShop",
+            "68.4"
+          ],
+          [
+            "WebTailBench2 (outcome)",
+            "41.6"
+          ],
+          [
+            "Odysseys (perfect)",
+            "46.0"
+          ]
+        ],
+        "safety": [
+          [
+            "WebTailBench-Refusals (refusal rate)",
+            "95.5"
+          ],
+          [
+            "SafeArena (normalized safety score)",
+            "58.2"
+          ]
+        ]
+      },
+      "BEST_ENGINE": "llamacpp",
+      "ENGINES": {
+        "llamacpp": {
+          "status": "works",
+          "label": "Runs",
+          "note": "The GGUFs declare qwen35, which is in llama.cpp's arch table, and bartowski ships the full IQ2-Q8_0 ladder plus an mmproj for the Qwen3.5 vision encoder - the only engine on the page that runs the model with its screenshot input. First runs are unverified here.",
+          "issues": []
+        },
+        "ollama": {
+          "status": "degraded",
+          "label": "No library entry",
+          "note": "No Ollama library entry as of Dec 3, so it has to be pulled as a GGUF from bartowski. The qwen35 arch path should work - unverified.",
+          "issues": []
+        },
+        "lmstudio": {
+          "status": "degraded",
+          "label": "Needs current engine",
+          "note": "No lmstudio-community GGUF as of Dec 3; the app would load bartowski's quants only if its bundled engine carries the qwen35 arch. Unverified.",
+          "issues": []
+        },
+        "mlxlm": {
+          "status": "degraded",
+          "label": "Text backbone only",
+          "note": "No MLX quants as of Dec 3, and mlx-lm's qwen3_5 class has no vision path (its multimodal line stops at qwen3_vl), so at best it loads the text backbone without screenshots. Unverified.",
+          "issues": []
+        },
+        "omlx": {
+          "status": "degraded",
+          "label": "Text backbone only",
+          "note": "oMLX's LLM coverage is mlx-lm's plus its hand-written kernels, so the same story: the qwen3_5 text backbone at best, no vision path, no MLX quants. Unverified.",
+          "issues": []
+        },
+        "vllmmetal": {
+          "status": "works",
+          "label": "Runs",
+          "note": "vLLM Metal lists Qwen3.5 dense as natively multimodal (image input), and MolmoWeb2 is a standard Qwen3.5 checkpoint - so it should load with the vision encoder intact, unlike the GGUF path. The 54.7 GB BF16 weights need a 128 GB Mac; first runs are unverified here.",
+          "issues": []
+        },
+        "vllmmlx": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "vllm-mlx's README lists Qwen3-VL as its VLM line but no Qwen3.5 conditional-generation model as of Dec 3.",
+          "issues": []
+        },
+        "ds4": {
+          "status": "none",
+          "label": "Out of scope",
+          "note": "DwarfStar is purpose-built for DeepSeek V4 Flash, V4 PRO and GLM-5.2 and deliberately does not load other checkpoints.",
+          "issues": []
+        }
+      },
+      "QUANT_SOURCES": {
+        "gguf": [
+          "bartowski/allenai_molmoweb2_27B-GGUF"
+        ]
+      },
+      "KV": {
+        "bytes_per_token": 65536,
+        "max_context": 262144,
+        "derivation": "64 layers but only 16 are full attention (full_attention_interval 4; GQA 24 query / 4 KV heads, head dim 256); the 48 linear-attention layers hold a fixed recurrent state and the 1 MTP layer is a speculative head, so all of them are excluded. 16 x 4 x 256 x 2 (K and V) x 2 (fp16) = 65,536 bytes/token - exactly 64 KiB/token."
+      },
+      "ranks": [],
+      "LADDER": {
+        "gguf": [
+          {
+            "label": "allenai_molmoweb2_27B-bf16",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 53.81,
+            "kind": "quant",
+            "bpw": 15.94
+          },
+          {
+            "label": "allenai_molmoweb2_27B-Q6_K_L",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 24.65,
+            "kind": "quant",
+            "bpw": 7.3
+          },
+          {
+            "label": "allenai_molmoweb2_27B-Q6_K_S",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 22.54,
+            "kind": "quant",
+            "bpw": 6.68
+          },
+          {
+            "label": "allenai_molmoweb2_27B-Q4_K_L",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 18.56,
+            "kind": "quant",
+            "bpw": 5.5
+          },
+          {
+            "label": "allenai_molmoweb2_27B-Q4_K_S",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 16.05,
+            "kind": "quant",
+            "bpw": 4.75
+          },
+          {
+            "label": "allenai_molmoweb2_27B-IQ3_M",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 14.43,
+            "kind": "quant",
+            "bpw": 4.28
+          },
+          {
+            "label": "allenai_molmoweb2_27B-IQ3_XS",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 12.48,
+            "kind": "quant",
+            "bpw": 3.7
+          },
+          {
+            "label": "allenai_molmoweb2_27B-Q2_K",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 10.5,
+            "kind": "quant",
+            "bpw": 3.11
+          },
+          {
+            "label": "allenai_molmoweb2_27B-IQ2_XS",
+            "repo": "bartowski/allenai_molmoweb2_27B-GGUF",
+            "gb": 8.78,
+            "kind": "quant",
+            "bpw": 2.6
+          }
+        ]
+      }
     }
   ],
   "engines": [
