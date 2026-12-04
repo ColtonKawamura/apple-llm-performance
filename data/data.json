@@ -7854,7 +7854,13 @@
           "https://artificialanalysis.ai/models/qwen4-35b-a3b"
         ]
       ],
-      "SCORES": {},
+      "SCORES": {
+        "intelligence": 25,
+        "cost": 0.55,
+        "speed": 14.3,
+        "latency": 13.66,
+        "context": 1048576
+      },
       "BEST_ENGINE": "llamacpp",
       "ENGINES": {
         "llamacpp": {
