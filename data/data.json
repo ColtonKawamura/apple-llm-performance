@@ -7833,6 +7833,187 @@
           }
         ]
       }
+    },
+    {
+      "ID": "qwen435ba3b",
+      "NAME": "Qwen4-35B-A3B",
+      "MODALITY": "text",
+      "ARCH": "MoE 56.8B (3B active) on the Qwen4 hybrid - 40 layers (30 Gated DeltaNet + 10 Qwen sparse attention, GQA 16 query / 2 KV heads, head dim 256), 256 experts (8 routed + 1 shared), resident 20B n-gram embedding (PLE) and 2B MTP head, Qwen4 vision encoder - qwen4_moe",
+      "LICENSE": "Apache-2.0",
+      "CONTEXT": "1M",
+      "HF": "Qwen/Qwen4-35B-A3B",
+      "PARAMS_B": 56.8,
+      "NOTE": "Alibaba's first open-weight Qwen4: a 35B-A3B MoE (3B active) on the Qwen3.8-Flash-Next hybrid - 40 layers, 30 Gated DeltaNet + 10 Qwen sparse attention, 20 KiB/token KV, plus the resident 20B n-gram embedding (PLE) and 2B MTP head, 1M context, multimodal (text, image, video in). The card's benchmark table is an image; the numbers below are the re-runs it cites from Artificial Analysis at Xhigh effort - Intelligence Index 25, $0.55 per task, 14.3 min per task, 13.66 s to first token. The BF16 checkpoint is 114 GB (Ollama's bf16 tag), so full precision wants a 128 GB Mac; the q4_K_M GGUF is 37 GB. As of Dec 4 mlx-lm has no class for model_type qwen4_moe, so the mlx-community quants do not load on the MLX side yet.",
+      "SOURCES": [
+        [
+          "Model card (all scores)",
+          "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+        ],
+        [
+          "AA profile",
+          "https://artificialanalysis.ai/models/qwen4-35b-a3b"
+        ]
+      ],
+      "SCORES": {},
+      "BEST_ENGINE": "llamacpp",
+      "ENGINES": {
+        "llamacpp": {
+          "status": "works",
+          "label": "Runs",
+          "note": "The GGUFs declare qwen4exp, which is in llama.cpp's arch table (the PLE conv-graph work landed Nov 26, so the current release b12977 carries it), and ggml-org ships the full ladder with lmstudio-community and unsloth in parallel. Text only: tools/mtmd has no Qwen4 vision model as of Dec 4, so image input is unhandled. First runs are unverified here.",
+          "issues": []
+        },
+        "ollama": {
+          "status": "works",
+          "label": "Runs",
+          "note": "Ollama library entry qwen4 (7 tags, updated Dec 3): q4_K_M at 37 GB and bf16 at 114 GB, advertised as text + image input with a 1M window, plus MLX-format tags. The turnkey path, but whether the bundled engine's vision path works on a Mac is unverified here.",
+          "issues": []
+        },
+        "lmstudio": {
+          "status": "degraded",
+          "label": "Needs current engine",
+          "note": "lmstudio-community ships a GGUF, so the app loads it once its bundled engine carries the qwen4exp arch (in llama.cpp master since before Nov 26, shipped in b12977). Unverified.",
+          "issues": []
+        },
+        "mlxlm": {
+          "status": "blocked",
+          "label": "No model class",
+          "note": "mlx-lm has no qwen4_moe class as of Dec 4: the qwen4_exp package is the Qwen3.8-Flash-Next model (model_type qwen4_exp), and mlx-community's Qwen4-35B-A3B quants carry model_type qwen4_moe, so the pip-install line on their cards does not load. The lab's own support list names mlx-vlm, which is not on this page.",
+          "issues": []
+        },
+        "omlx": {
+          "status": "blocked",
+          "label": "No model class",
+          "note": "oMLX's LLM coverage is mlx-lm's plus hand-written kernels for the GLM-5.2, MiniMax M3 and Qwen3.5 families; qwen4_moe is in none of those, so the mlx-community quants do not load.",
+          "issues": []
+        },
+        "vllmmetal": {
+          "status": "blocked",
+          "label": "Not listed",
+          "note": "vLLM Metal's supported-models table lists Qwen3.5 / 3.6 / 3.8 and Qwen3-Next but no Qwen4 as of Dec 4. Upstream vLLM ships a Qwen4 recipe (vllm-project/vllm#34330) for GPU serving; the Metal port has not added it. Unverified.",
+          "issues": []
+        },
+        "vllmmlx": {
+          "status": "blocked",
+          "label": "No model",
+          "note": "vllm-mlx wraps mlx-lm's model classes, and mlx-lm has no qwen4_moe class (its qwen4_exp package serves Qwen3.8-Flash-Next's model_type qwen4_exp), so the mlx-community quants do not load.",
+          "issues": []
+        },
+        "ds4": {
+          "status": "none",
+          "label": "Out of scope",
+          "note": "DwarfStar is purpose-built for DeepSeek V4 Flash, V4 PRO and GLM-5.2 and deliberately does not load other checkpoints.",
+          "issues": []
+        }
+      },
+      "QUANT_SOURCES": {
+        "gguf": [
+          "ggml-org/Qwen4-35B-A3B-GGUF",
+          "lmstudio-community/Qwen4-35B-A3B-GGUF",
+          "unsloth/Qwen4-35B-A3B-GGUF"
+        ],
+        "mlx": [
+          "mlx-community/Qwen4-35B-A3B-4bit",
+          "mlx-community/Qwen4-35B-A3B-6bit",
+          "mlx-community/Qwen4-35B-A3B-oQ4e-mtp"
+        ]
+      },
+      "KV": {
+        "bytes_per_token": 20480,
+        "max_context": 1048576,
+        "derivation": "40 layers but only 10 are full attention (layer_types: 10 full_attention + 30 linear_attention; Qwen sparse attention GQA 16 query / 2 KV heads, head dim 256); the 30 Gated DeltaNet layers hold a fixed recurrent state and the 1 MTP layer is a speculative head, so all of them are excluded. 10 x 2 x 256 x 2 (K and V) x 2 (fp16) = 20,480 bytes/token - exactly 20 KiB/token. The indexer budget (2048 tokens) limits which keys each query reads, not the cache size, so the cost still scales with context."
+      },
+      "ranks": [],
+      "LADDER": {
+        "gguf": [
+          {
+            "label": "Qwen4-35B-A3B-BF16",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 112.81,
+            "kind": "quant",
+            "bpw": 15.89
+          },
+          {
+            "label": "Qwen4-35B-A3B-Q8_0",
+            "repo": "lmstudio-community/Qwen4-35B-A3B-GGUF",
+            "gb": 59.99,
+            "kind": "quant",
+            "bpw": 8.45
+          },
+          {
+            "label": "Qwen4-35B-A3B-UD-Q5_K_S",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 41.26,
+            "kind": "quant",
+            "bpw": 5.81
+          },
+          {
+            "label": "Qwen4-35B-A3B-UD-Q4_K_S",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 34.18,
+            "kind": "quant",
+            "bpw": 4.81
+          },
+          {
+            "label": "Qwen4-35B-A3B-UD-Q3_K_XL",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 30.88,
+            "kind": "quant",
+            "bpw": 4.35
+          },
+          {
+            "label": "Qwen4-35B-A3B-UD-IQ3_XXS",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 28.74,
+            "kind": "quant",
+            "bpw": 4.05
+          },
+          {
+            "label": "Qwen4-35B-A3B-UD-IQ2_M",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 26.61,
+            "kind": "quant",
+            "bpw": 3.75
+          },
+          {
+            "label": "Qwen4-35B-A3B-UD-IQ2_XXS",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 23.4,
+            "kind": "quant",
+            "bpw": 3.3
+          },
+          {
+            "label": "Qwen4-35B-A3B-UD-IQ1_S",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "gb": 21.27,
+            "kind": "quant",
+            "bpw": 3.0
+          }
+        ],
+        "mlx": [
+          {
+            "label": "Qwen4-35B-A3B-6bit",
+            "repo": "mlx-community/Qwen4-35B-A3B-6bit",
+            "gb": 46.03,
+            "kind": "quant",
+            "bpw": 6.48
+          },
+          {
+            "label": "Qwen4-35B-A3B-oQ4e-mtp",
+            "repo": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
+            "gb": 35.22,
+            "kind": "quant",
+            "bpw": 4.96
+          },
+          {
+            "label": "Qwen4-35B-A3B-4bit",
+            "repo": "mlx-community/Qwen4-35B-A3B-4bit",
+            "gb": 32.15,
+            "kind": "quant",
+            "bpw": 4.53
+          }
+        ]
+      }
     }
   ],
   "engines": [
