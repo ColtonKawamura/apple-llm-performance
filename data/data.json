@@ -9254,6 +9254,33 @@
   ],
   "news": [
     {
+      "date": "2026-12-04",
+      "top": [
+        [
+          "Qwen4-35B-A3B: the first open Qwen4 model, with MLX quants the same week",
+          "Qwen's first open Qwen4 model is a 35B-A3B MoE with a vision encoder: 3B active per token, but a 20B n-gram embedding table and a 2B MTP head bring the resident size to 56.8B parameters, with a native 1M-token context and Apache-2.0. The architecture is hybrid, 40 layers of Gated DeltaNet linear attention interleaved with Qwen sparse attention and 256-expert MoE blocks (8 routed + 1 shared active), which is what keeps the cache cheap at a million tokens. It runs on llama.cpp, Ollama and mlx-lm, and mlx-community converted it to 3/4/6-bit MLX text-only quants within a day; the 4-bit (4.5 bpw, no vision encoder or MTP head) peaked at about 32 GB in a short generation test on an M3 Ultra, so it wants a 32 GB Mac at minimum.",
+          "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+        ],
+        [
+          "Baidu's ERNIE 5.5 Flash Preview: a 280B Apache-2.0 MoE no Mac can hold yet",
+          "Baidu's first post-trained checkpoint on the ERNIE 5.5 Flash base is a 280B MoE with 14B active per token: 43 layers (1 dense + 42 MoE), 512 routed experts with top-10 routing plus 1 shared, and a 1M-token context. It ships blockwise FP8 with quantization-aware MXFP4 expert weights (W4A8) and a DSpark draft head for speculative decoding, and the Preview weights are Apache-2.0, while the base model stays under its own licence. Baidu's own table shows it competitive with GLM-5.3-Flash and DeepSeek-V4.1-Flash class models: Terminal-Bench 4.0 46.5, DeepSWE 71.2, BrowseComp 87.4. The full checkpoint is about 299.6B parameters resident, far beyond any Mac's unified memory, and no GGUF or MLX quant has shipped as of this writing, so llama.cpp, the page's best-engine cell, is the path to watch before it is runnable on Apple silicon.",
+          "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
+        ],
+        [
+          "MolmoWeb2-27B: Ai2's fully open visual web agent that matches GPT-5.4-class browsing",
+          "Ai2's MolmoWeb2-27B is the final RL checkpoint of its fully open visual web-agent family (4B, 9B, 27B; Apache-2.0, with training data, pipeline and code released). It is a Qwen3.5-27B backbone fine-tuned end to end, including the vision encoder, that takes a natural-language task and a browser screenshot and emits the next action, click, type, scroll or visit-URL, as a standard Qwen tool call, repeating until the task is done. It outperforms all prior similarly sized open-weight web agents on WebVoyager, Online-Mind2Web, DeepShop and Odysseys, and is on par with GLM 5.3 Flash, roughly 12x its size, and with GPT-5.4. The bf16 checkpoint is 54.7 GB, beyond most Macs, and no MLX or GGUF quant has shipped yet, so a Mac-sized 4-bit build is what the page's llama.cpp cell is tracking. It is trained for single-instruction tasks with a fixed action space and should not be given credentials or payment details.",
+          "https://huggingface.co/allenai/molmoweb2_27B"
+        ]
+      ],
+      "newModels": [
+        [
+          "Qwen4-35B-A3B",
+          "Qwen4's first open model: a 35B-A3B MoE (3B active) with a vision encoder and a native 1M-token context, 56.8B parameters resident once the 20B n-gram table and 2B MTP head are counted, Apache-2.0. mlx-community has 3/4/6-bit text-only MLX quants; the 4-bit (4.5 bpw, no vision encoder) peaked at about 32 GB on an M3 Ultra, so it runs on a 32 GB Mac or larger.",
+          "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+        ]
+      ]
+    },
+    {
       "date": "2026-12-03",
       "top": [
         [
@@ -9398,22 +9425,6 @@
           "Ternary Bonsai 2.5 27B: a 6 GB ternary Qwen3.8-27B with near-FP16 agentic scores, on stock llama.cpp",
           "prism-ml's Ternary Bonsai 2.5 27B (Apache-2.0) is the agentic release of the Bonsai ternary line: it keeps Qwen3.8-27B's hybrid-attention architecture - 27.36B total, 262K context - in the ternary g128 weight format at 1.76 bits per weight, so the PTQ1_0 build is a 6.0 GB file against 53.8 GB for FP16 (Q2_0 is 7.7 GB). Across five tool-calling benchmarks it averages 77.2 against 77.7 for FP16, and it takes 90% of FP16's agentic coding: SWE-bench Verified 75.6, Terminal-Bench 2.1 60.1. The Q2_0 file runs on upstream llama.cpp - Metal included, with an MTP preset in the repo - while PTQ1_0 is under upstream review, and an MLX fork targets Apple Silicon directly.",
           "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
-        ]
-      ],
-      "newModels": []
-    },
-    {
-      "date": "2026-11-27",
-      "top": [
-        [
-          "Tencent's WeChat Vision ships WeMM-Ecom: five e-commerce multimodal models from 0.8B to 35B-A3B",
-          "WeChat Vision (Tencent) has published the full WeMM-Ecom family, released Nov 18 - five sizes from a 0.8B dense model to a 35B-A3B MoE - for WeChat e-commerce content understanding: product attributes, moderation, OCR, retrieval, grounding, and reasoning, with hybrid thinking. All five are Apache-2.0 and built on Qwen3.5 (the 0.8B is based on Qwen3.5-0.8B, 262K context), and the lab ships official FP8, GPTQ, and GGUF quantizations. The page's best engine for the 0.8B is vLLM Metal; at 16-bit the 0.8B is about 1.6 GB, and the official GGUFs cover llama.cpp-family runtimes. On the lab's 28-benchmark e-commerce suite the 0.8B beats its Qwen3.5-0.8B base by 16.43 points.",
-          "https://huggingface.co/tencent/WeMM-Ecom-0.8B"
-        ],
-        [
-          "Inkling 2 Mini gets a Mac path: Ollama entry and GGUF for the 20GB looped MoE",
-          "Thinking Machines Lab's Inkling 2 Mini (Nov 20, Apache-2.0) is a 26.4B multimodal MoE with 3.4B active - a 24-layer looped transformer whose middle 12 layers run three times per token, 1M context - distributed as a single ~20GB checkpoint in mixed NVFP4/MXFP8. The Apple-silicon path just landed: Ollama added inkling-2-mini (67.7K pulls on its library page), the model card names Ollama and Exo Labs for 32GB+ Macs, and ggml-org/Unsloth GGUFs - 4-bit IQ4_NL that fits in 32 GB, plus near-lossless Q8_0 - run it on llama.cpp and the Llama App. The card cautions that looped-model support in local runtimes is new, so speed varies by runtime.",
-          "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
         ]
       ],
       "newModels": []
