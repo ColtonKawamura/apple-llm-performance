@@ -9441,6 +9441,58 @@
   ],
   "news": [
     {
+      "date": "2026-12-05",
+      "top": [
+        [
+          "Qwen4-35B-A3B lands on the tracker with a full quant ladder",
+          "Alibaba's first open-weight Qwen4 - a 35B MoE with 3B active, a native 1,048,576-token context, a vision encoder and Apache-2.0 - is now on the page, and the quant side has caught up: mlx-community ships 3/4/6-bit MLX text quants, and the GGUF ladder grew overnight with UD-Q5_K_XL, UD-IQ4_XS and UD-IQ3_S rungs. It runs on llama.cpp (the page's pick), Ollama and mlx-lm. The memory story is unchanged from release day: 56.8B resident once the 20B n-gram table and 2B MTP head are counted, and the 4.5-bpw 4-bit text quant peaked at about 32 GB on an M3 Ultra, so it wants a 32 GB Mac at minimum. KV stays small at 20 KiB per token, which is what keeps the 1M context affordable. The card claims the top of the under-128B size range on DeepSWE (61.8), GPQA Diamond (86.9) and Artificial Analysis' Terminal-Bench 4.1 (21.2).",
+          "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+        ],
+        [
+          "Microsoft opens Sico-GUI: four MIT Android GUI-agent models",
+          "Microsoft's Sico project released a family of multimodal GUI agents - 0.8B, 2B, 4B and 9B, all MIT-licensed - that watch an Android screenshot, take the task and the summaries of previous steps, and emit one tap/type/scroll action per step to drive the app end-to-end. The 4B is LoRA fine-tuned from Qwen3.5-4B over seven rounds of data-model co-evolution, and the loop shows in the numbers: 54.3% on AndroidWorld versus 37.4% for its base, 61.5% for the 9B, and 29.0% even for the 0.8B. The family is Qwen3.5 underneath, so the Mac path is the standard one - MLX and llama.cpp already load Qwen3.5 - and with the 4B shipping about 5B parameters including its vision encoder, a 4-bit build is roughly 2.5-3 GB, so the whole family fits a 16 GB Mac.",
+          "https://huggingface.co/microsoft/Sico-GUI-4B"
+        ],
+        [
+          "Black Forest Labs enters language modeling with FLUNG 8B",
+          "The studio behind FLUX released its first text model: a 7.9B 'language flow transformer' (9.0B including embeddings) that abandons one-token-at-a-time decoding - it drafts 128 tokens at once as noise and refines them in parallel, decoding 4.8 tokens per forward pass by default and 6.5 at 32 steps. Trained from scratch on about 1T open-source tokens, it posts 87.9 on GSM8K, 70.7 on HumanEval and 76.0 on IFEval, which the card calls competitive with open discrete-diffusion models at this scale. The weights are a research artifact under CC BY-NC 4.0, so no commercial use, and at roughly 18 GB in bf16 it is a 32 GB Mac's play via transformers, though no MLX or GGUF build has appeared yet.",
+          "https://huggingface.co/black-forest-labs/flung-8b"
+        ]
+      ],
+      "newModels": [
+        [
+          "FLUNG 8B",
+          "BFL's non-autoregressive flow LM (7.9B, 9.0B with embeddings): ~18 GB in bf16 via transformers, CC BY-NC 4.0 research use only, 128 tokens drafted per block",
+          "https://huggingface.co/black-forest-labs/flung-8b"
+        ],
+        [
+          "Sico-GUI-4B",
+          "Microsoft's MIT Android GUI agent (Qwen3.5-4B-based, ~5B params with the vision encoder): ~2.5-3 GB at 4-bit, 54.3% on AndroidWorld",
+          "https://huggingface.co/microsoft/Sico-GUI-4B"
+        ],
+        [
+          "Sico-GUI-9B",
+          "Top of Microsoft's MIT Sico-GUI family (9.4B): ~5 GB at 4-bit, 61.5% on AndroidWorld",
+          "https://huggingface.co/microsoft/Sico-GUI-9B"
+        ],
+        [
+          "Sico-GUI-0.8B",
+          "Smallest of Microsoft's MIT Sico-GUI family (0.9B): under 1 GB at 4-bit, 29.0% on AndroidWorld",
+          "https://huggingface.co/microsoft/Sico-GUI-0.8B"
+        ],
+        [
+          "Sico-GUI-2B",
+          "Mid-size of Microsoft's MIT Sico-GUI family (2.2B): ~1-1.5 GB at 4-bit, 41.1% on AndroidWorld",
+          "https://huggingface.co/microsoft/Sico-GUI-2B"
+        ],
+        [
+          "SingVL S1 27B",
+          "inclusionAI's 27B multimodal choice/yes-no/score decision model on Qwen3.5 with a first-party GGUF release: Q4_K_M 16.55 GB plus a 0.93 GB vision projector - a 32 GB Mac's play",
+          "https://huggingface.co/inclusionAI/SingVL_S1_27B_GGUF"
+        ]
+      ]
+    },
+    {
       "date": "2026-12-04",
       "top": [
         [
@@ -9591,27 +9643,6 @@
           "ERNIE 5.5 Flash Preview: Baidu's 280B Apache-2.0 MoE, Mac-loadable",
           "Baidu's post-trained preview of the 280B-parameter, 14B-active MoE behind ERNIE 5.5, with a 1M-token context; the Preview weights are Apache-2.0 (the Base model keeps its own license). It is built to be cheap to serve: routed experts ship in MXFP4 under W4A8 quantization-aware training, the rest blockwise FP8, the KV cache is FP8, 37 of the 43 layers use Heavily Compressed Attention that caches one entry per 128 tokens of history, and a DSpark draft head averages more than 5.5 accepted draft tokens. Community builds already run it on Apple silicon - an MLX build at about 180 GB and Xylolabs GGUFs from about 162 GB at MXFP4 down to about 83 GB at IQ2_XXS - so the practical builds point at a 192/256 GB Mac, with the 83 GB build reaching for a 128 GB machine. It is an intermediate checkpoint and post-training is still ongoing.",
           "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
-        ]
-      ],
-      "newModels": []
-    },
-    {
-      "date": "2026-11-28",
-      "top": [
-        [
-          "Ming-Image-0.2-Design gets a Mac path via mflux: the 6B DiT design model that tops the open-weight T2I board",
-          "inclusionAI open-sourced Ming-Image-0.2-Design, a MIT-licensed, design-focused text-to-image model for posters, UI drafts and e-commerce hero images with RGBA output, generating in 12 steps at CFG 1.0. Its 6B-parameter DiT (12.3 GB of weights) ranks #1 among open-weight models overall on Artificial Analysis' image text-to-image leaderboard (v2.1, as of Nov 25), and the lab validated the full pipeline on a single 80 GiB CUDA GPU. On a Mac the route is mflux's Ming-Image pipeline, and the checkpoint is a 52.9 GB download - 29.0 GB of it the bailing_moe text encoder, 6.2 GB the connector - so it is a job for the largest unified-memory machines.",
-          "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"
-        ],
-        [
-          "Inkling 2 Mini gets sub-4-bit GGUFs: DASLab's GSQ-RCO non-uniform quants at 2.75 to 3.5 bpw",
-          "ISTA DASLab publishes Apache-2.0 GSQ-RCO GGUFs of Inkling-2-Mini, the 26.4B-parameter looped MoE (24 layers, the middle 12 run three times, 128 experts with 8 active per token, 1M context) that gained its Mac path in yesterday's rollup. Instead of one quant type for all tensors, each build assigns a per-tensor quantization type by gradient-based search under a size budget - IQ2_S at 2.75 bpw, Q2_K_XL 3.00, IQ3_XXS 3.25 and IQ3_S 3.50 - and the 0.93 GB BF16 token embedding is held in system memory rather than the accelerator, so the IQ2_S build runs with 8.05 GB on GPU, 8.98 GB total, under half the 20 GB GGUF it accompanies. Standard GGUF files for stock llama.cpp and Metal, with the vision projector in the repo.",
-          "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"
-        ],
-        [
-          "Ternary Bonsai 2.5 27B: a 6 GB ternary Qwen3.8-27B with near-FP16 agentic scores, on stock llama.cpp",
-          "prism-ml's Ternary Bonsai 2.5 27B (Apache-2.0) is the agentic release of the Bonsai ternary line: it keeps Qwen3.8-27B's hybrid-attention architecture - 27.36B total, 262K context - in the ternary g128 weight format at 1.76 bits per weight, so the PTQ1_0 build is a 6.0 GB file against 53.8 GB for FP16 (Q2_0 is 7.7 GB). Across five tool-calling benchmarks it averages 77.2 against 77.7 for FP16, and it takes 90% of FP16's agentic coding: SWE-bench Verified 75.6, Terminal-Bench 2.1 60.1. The Q2_0 file runs on upstream llama.cpp - Metal included, with an MTP preset in the repo - while PTQ1_0 is under upstream review, and an MLX fork targets Apple Silicon directly.",
-          "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
         ]
       ],
       "newModels": []
