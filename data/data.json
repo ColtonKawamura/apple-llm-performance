@@ -7947,11 +7947,11 @@
             "bpw": 8.45
           },
           {
-            "label": "Qwen4-35B-A3B-UD-Q5_K_S",
+            "label": "Qwen4-35B-A3B-UD-Q5_K_XL",
             "repo": "unsloth/Qwen4-35B-A3B-GGUF",
-            "gb": 41.26,
+            "gb": 43.2,
             "kind": "quant",
-            "bpw": 5.81
+            "bpw": 6.08
           },
           {
             "label": "Qwen4-35B-A3B-UD-Q4_K_S",
@@ -7961,18 +7961,18 @@
             "bpw": 4.81
           },
           {
-            "label": "Qwen4-35B-A3B-UD-Q3_K_XL",
+            "label": "Qwen4-35B-A3B-UD-IQ4_XS",
             "repo": "unsloth/Qwen4-35B-A3B-GGUF",
-            "gb": 30.88,
+            "gb": 32.04,
             "kind": "quant",
-            "bpw": 4.35
+            "bpw": 4.51
           },
           {
-            "label": "Qwen4-35B-A3B-UD-IQ3_XXS",
+            "label": "Qwen4-35B-A3B-UD-IQ3_S",
             "repo": "unsloth/Qwen4-35B-A3B-GGUF",
-            "gb": 28.74,
+            "gb": 29.81,
             "kind": "quant",
-            "bpw": 4.05
+            "bpw": 4.2
           },
           {
             "label": "Qwen4-35B-A3B-UD-IQ2_M",
