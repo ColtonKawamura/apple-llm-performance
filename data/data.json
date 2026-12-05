@@ -8020,6 +8020,193 @@
           }
         ]
       }
+    },
+    {
+      "ID": "medgemma2e4b",
+      "NAME": "MedGemma 2 E4B",
+      "MODALITY": "text",
+      "ARCH": "Dense ~8B (effective 4.5B) · Gemma 4 E4B base (42 layers, 7 full-attn, 512-token window)",
+      "LICENSE": "HAI-DEF Terms of Use (gated)",
+      "CONTEXT": "128k (validated)",
+      "HF": "google/medgemma-2-E4B-it",
+      "PARAMS_B": 8.0,
+      "NOTE": "Google's medical Gemma 4: dense ~8B (effective 4.5B, per-layer embeddings included) on the unmodified Gemma 4 E4B base, post-trained on de-identified clinical text, images (2D, 3D volumes, video) and medical audio (4B only). 128K context (lab-validated), 14 KiB/token KV. Card numbers: MedQA 82.3, MIMIC-CXR macro F1 86.3, MedAgentBench 53.3 success rate. The HF repo is gated (auto-approved) and the licence is HAI-DEF Terms of Use rather than an open licence, but the ggml-org GGUF is public, so the weights are downloadable without the gate.",
+      "SOURCES": [
+        [
+          "Model card",
+          "https://huggingface.co/google/medgemma-2-E4B-it"
+        ],
+        [
+          "Launch blog",
+          "https://blog.google/innovation-and-ai/technology/health/medgemma-2"
+        ],
+        [
+          "Research blog",
+          "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers"
+        ]
+      ],
+      "SCORES": {
+        "agentic": [
+          [
+            "MedAgentBench",
+            "53.3"
+          ],
+          [
+            "AgentEHR",
+            "27.7"
+          ],
+          [
+            "ClinSeek-Bench",
+            "44.0"
+          ],
+          [
+            "MedCalc-Bench Verified",
+            "59.1"
+          ]
+        ]
+      },
+      "BEST_ENGINE": "llamacpp",
+      "ENGINES": {
+        "llamacpp": {
+          "status": "works",
+          "label": "Runs",
+          "note": "gemma4 is in llama.cpp's arch table, and ggml-org ships the BF16/Q8_0/Q4_K_M ladder plus a vision projector (mmproj), with unsloth and prithivMLmods publishing in parallel. tools/mtmd's model list has no Gemma 4 as of Dec 5, so image and audio input are unverified, and the text path is unverified here.",
+          "issues": []
+        },
+        "ollama": {
+          "status": "none",
+          "label": "No library entry",
+          "note": "Ollama's library still lists only first-gen medgemma (4B and 27B, text); no entry for the MedGemma 2 family as of Dec 5.",
+          "issues": []
+        },
+        "lmstudio": {
+          "status": "degraded",
+          "label": "Unverified",
+          "note": "No lmstudio-community repack of the MedGemma 2 family, but the app loads the ggml-org or unsloth GGUF once its bundled engine carries gemma4 (in llama.cpp's arch table). Unverified here.",
+          "issues": []
+        },
+        "mlxlm": {
+          "status": "degraded",
+          "label": "Text only",
+          "note": "mlx-lm has a gemma4 class and the checkpoint is model_type gemma4 with no base-architecture change, so the nativ-community 4/5/6-bit quants should load; the class is a text backbone (language_model wrapper) with no vision or audio encoder, so image and dictation input are unhandled. Unverified here.",
+          "issues": []
+        },
+        "omlx": {
+          "status": "degraded",
+          "label": "Text only",
+          "note": "oMLX's LLM coverage is mlx-lm's plus hand-written kernels for the GLM-5.2, MiniMax M3 and Qwen3.5 families; gemma4 is a standard mlx-lm class, so the nativ-community quants should load on the text path and vision/audio follow mlx-lm's gap. Unverified here.",
+          "issues": []
+        },
+        "vllmmetal": {
+          "status": "works",
+          "label": "Runs",
+          "note": "vLLM Metal's supported-models table lists Gemma 4 (mlx_lm backbone with an mlx-vlm encoder sidecar; image input, audio and video input on E4B). MedGemma 2 is a gemma4 checkpoint with no base-architecture change but is not named in the table. Unverified here.",
+          "issues": []
+        },
+        "vllmmlx": {
+          "status": "degraded",
+          "label": "Text only",
+          "note": "vllm-mlx wraps mlx-lm's model classes; the gemma4 class is a text backbone, so the nativ-community quants should load on the text path and vision/audio follow mlx-lm's gap. Unverified here.",
+          "issues": []
+        },
+        "ds4": {
+          "status": "none",
+          "label": "Out of scope",
+          "note": "DwarfStar is purpose-built for DeepSeek V4 Flash, V4 PRO and GLM-5.2 and deliberately does not load other checkpoints.",
+          "issues": []
+        }
+      },
+      "QUANT_SOURCES": {
+        "gguf": [
+          "ggml-org/medgemma-2-E4B-it-GGUF",
+          "unsloth/medgemma-2-E4B-it-GGUF"
+        ],
+        "mlx": [
+          "nativ-community/medgemma-2-E4B-it-4bit"
+        ]
+      },
+      "KV": {
+        "bytes_per_token": 14336,
+        "max_context": 131072,
+        "derivation": "42 layers; layer_types marks every 6th as full_attention (7 total), the other 35 are 512-token sliding window (bounded, excluded). 7 x 2 kv heads x 256 head dim x 2 (K and V) x 2 bytes (fp16) = 14,336 B/token."
+      },
+      "ranks": [],
+      "LADDER": {
+        "gguf": [
+          {
+            "label": "medgemma-2-E4B-it-BF16",
+            "repo": "ggml-org/medgemma-2-E4B-it-GGUF",
+            "gb": 15.05,
+            "kind": "quant",
+            "bpw": 15.05
+          },
+          {
+            "label": "medgemma-2-E4B-it-UD-Q8_K_XL",
+            "repo": "unsloth/medgemma-2-E4B-it-GGUF",
+            "gb": 8.71,
+            "kind": "quant",
+            "bpw": 8.71
+          },
+          {
+            "label": "medgemma-2-E4B-it-Q8_0",
+            "repo": "ggml-org/medgemma-2-E4B-it-GGUF",
+            "gb": 8.0,
+            "kind": "quant",
+            "bpw": 8.0
+          },
+          {
+            "label": "medgemma-2-E4B-it-UD-Q6_K_XL",
+            "repo": "unsloth/medgemma-2-E4B-it-GGUF",
+            "gb": 7.42,
+            "kind": "quant",
+            "bpw": 7.42
+          },
+          {
+            "label": "medgemma-2-E4B-it-UD-Q5_K_XL",
+            "repo": "unsloth/medgemma-2-E4B-it-GGUF",
+            "gb": 6.66,
+            "kind": "quant",
+            "bpw": 6.66
+          },
+          {
+            "label": "medgemma-2-E4B-it-UD-Q4_K_XL",
+            "repo": "unsloth/medgemma-2-E4B-it-GGUF",
+            "gb": 5.13,
+            "kind": "quant",
+            "bpw": 5.13
+          },
+          {
+            "label": "medgemma-2-E4B-it-UD-Q3_K_XL",
+            "repo": "unsloth/medgemma-2-E4B-it-GGUF",
+            "gb": 4.59,
+            "kind": "quant",
+            "bpw": 4.59
+          },
+          {
+            "label": "medgemma-2-E4B-it-UD-IQ3_XXS",
+            "repo": "unsloth/medgemma-2-E4B-it-GGUF",
+            "gb": 3.76,
+            "kind": "quant",
+            "bpw": 3.76
+          },
+          {
+            "label": "medgemma-2-E4B-it-UD-IQ2_M",
+            "repo": "unsloth/medgemma-2-E4B-it-GGUF",
+            "gb": 3.55,
+            "kind": "quant",
+            "bpw": 3.55
+          }
+        ],
+        "mlx": [
+          {
+            "label": "medgemma-2-E4B-it-4bit",
+            "repo": "nativ-community/medgemma-2-E4B-it-4bit",
+            "gb": 5.16,
+            "kind": "quant",
+            "bpw": 5.16
+          }
+        ]
+      }
     }
   ],
   "engines": [
